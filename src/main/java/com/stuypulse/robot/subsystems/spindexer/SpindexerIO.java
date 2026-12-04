@@ -7,6 +7,7 @@ package com.stuypulse.robot.subsystems.spindexer;
 import com.stuypulse.robot.util.talonfx.logged.TalonFXInputs;
 
 import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.AutoLogOutput;
 
 public interface SpindexerIO {
     @AutoLog
@@ -16,7 +17,10 @@ public interface SpindexerIO {
     }
 
     class SpindexerIOOutputs {
+        @AutoLogOutput(key = "Spindexer/OutputMode")
         SpindexerOutputMode outputMode = SpindexerOutputMode.STOP;
+        
+        @AutoLogOutput(key = "Spindexer/Duty Cycle")
         double dutyCycle = 0.0;
     }
 
