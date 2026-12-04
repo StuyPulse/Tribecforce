@@ -16,8 +16,6 @@ public class SpindexerIOReal extends SpindexerIOBase {
         LoggedTalonFX follower = new LoggedTalonFX(SpindexerDeviceIds.MOTOR_FOLLOW);
         SpindexerMotorConfig.SPINDEXER_MOTOR_CONFIG.configure(follower);
 
-        super(
-                new LoggedTalonFX(SpindexerDeviceIds.MOTOR_LEAD),
-                new LoggedTalonFX(SpindexerDeviceIds.MOTOR_FOLLOW));
+        super(leader, follower);
     }
 }
