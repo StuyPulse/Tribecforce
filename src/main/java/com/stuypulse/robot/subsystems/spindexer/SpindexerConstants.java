@@ -20,10 +20,12 @@ public interface SpindexerConstants {
         double FORWARD_DUTY_CYCLE = 1.0;
         double REVERSE_DUTY_CYCLE = -1.0;
 
-        double STALL_CURRENT_LIMIT = 40.0; // random number as of 3/9
+        Current STALL_CURRENT_LIMIT = Amps.of(40.0); // random number as of 3/9
 
         Current SUPPLY_CURRENT_LIMIT = Amps.of(45);
         Time RAMP_RATE = Seconds.of(0.25);
+
+        Time STALL_DEBOUNCE = Seconds.of(0.5);
 
         double GEAR_RATIO = 11.04 / 1.0;
     }

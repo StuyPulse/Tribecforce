@@ -11,7 +11,11 @@ import com.stuypulse.robot.subsystems.spindexer.SpindexerIO.SpindexerOutputMode;
 import com.stuypulse.robot.util.PeriodicSubsystem;
 
 import org.wpilib.command3.Command;
+import org.wpilib.math.filter.Debouncer;
 
+import static org.wpilib.units.Units.Seconds;
+
+import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
 public class Spindexer extends PeriodicSubsystem {
@@ -19,6 +23,8 @@ public class Spindexer extends PeriodicSubsystem {
     private SpindexerIOInputsAutoLogged inputs;
     private SpindexerIOOutputs outputs;
     private SpindexerState state;
+
+    private Debouncer isStallingDebouncer;
 
     public enum SpindexerState {
         STOP,
@@ -31,7 +37,16 @@ public class Spindexer extends PeriodicSubsystem {
         this.inputs = new SpindexerIOInputsAutoLogged();
         this.outputs = new SpindexerIOOutputs();
 
+        this.isStallingDebouncer = new Debouncer(SpindexerSettings.STALL_DEBOUNCE.in(Seconds));
+
         setState(SpindexerState.STOP);
+    }
+
+    @AutoLogOutput(key = "Spindexer/Is Stalling")
+    public boolean isStalling() {
+        return isStallingDebouncer.calculate(
+                inputs.spindexerLeaderMotor.supplyCurrent.gt(SpindexerSettings.STALL_CURRENT_LIMIT)
+                        || inputs.spindexerFollowerMotor.supplyCurrent.gt(SpindexerSettings.STALL_CURRENT_LIMIT));
     }
 
     private void setState(SpindexerState state) {
