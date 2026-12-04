@@ -9,11 +9,16 @@ import static org.wpilib.units.Units.*;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.units.measure.*;
 
+import com.ctre.phoenix6.CANBus;
+
 import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
 /** File containing non-subsystem settings for the robot. */
 public interface GlobalSettings {
     Time DT = Milliseconds.of(20);
+
+    CANBus RIO = new CANBus("rio");
+    CANBus CANIVORE = new CANBus("CANIVORE");
 
     /**
      * Uses a {@link LoggedNetworkBoolean} for each subsystem to add subsystem toggling
@@ -24,6 +29,8 @@ public interface GlobalSettings {
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Swerve", true);
         LoggedNetworkBoolean VISION =
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Vision", true);
+        LoggedNetworkBoolean HANDOFF =
+                new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Handoff", true);
     }
 
     /** What mode the robot is in when running a simulation. */
