@@ -19,7 +19,7 @@ public interface SpindexerIO {
     class SpindexerIOOutputs {
         @AutoLogOutput(key = "Spindexer/OutputMode")
         SpindexerOutputMode outputMode = SpindexerOutputMode.STOP;
-        
+
         @AutoLogOutput(key = "Spindexer/Duty Cycle")
         double dutyCycle = 0.0;
     }

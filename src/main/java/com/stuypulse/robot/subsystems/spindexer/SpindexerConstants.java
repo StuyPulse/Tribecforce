@@ -5,11 +5,13 @@
 package com.stuypulse.robot.subsystems.spindexer;
 
 import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.KilogramSquareMeters;
 import static org.wpilib.units.Units.Seconds;
 
 import com.stuypulse.robot.util.talonfx.config.TalonFXConfig;
 
 import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.MomentOfInertia;
 import org.wpilib.units.measure.Time;
 
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -27,6 +29,7 @@ public interface SpindexerConstants {
 
         Time STALL_DEBOUNCE = Seconds.of(0.5);
 
+        MomentOfInertia J = KilogramSquareMeters.of(0.045);
         double GEAR_RATIO = 11.04 / 1.0;
     }
 
