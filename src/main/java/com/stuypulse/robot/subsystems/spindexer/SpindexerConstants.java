@@ -1,14 +1,19 @@
+/************************ PROJECT ZIXI ************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
+/* This work is licensed under the terms of the MIT license.  */
+/**************************************************************/
 package com.stuypulse.robot.subsystems.spindexer;
 
 import static org.wpilib.units.Units.Amps;
 import static org.wpilib.units.Units.Seconds;
+
+import com.stuypulse.robot.util.talonfx.config.TalonFXConfig;
 
 import org.wpilib.units.measure.Current;
 import org.wpilib.units.measure.Time;
 
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.stuypulse.robot.util.talonfx.config.TalonFXConfig;
 
 public interface SpindexerConstants {
     interface SpindexerSettings {
@@ -23,23 +28,23 @@ public interface SpindexerConstants {
         double GEAR_RATIO = 11.04 / 1.0;
     }
 
+    interface SpindexerDeviceIds {
+        int MOTOR_LEAD = 30;
+        int MOTOR_FOLLOW = 31;
+    }
+
     interface SpindexerMotorConfig {
-        static TalonFXConfig instantiateConfig() {
-            return new TalonFXConfig()
-                .withInvertedValue(InvertedValue.Clockwise_Positive)
-                .withNeutralMode(NeutralModeValue.Brake)
-
-                .withSupplyCurrentLimit(SpindexerSettings.SUPPLY_CURRENT_LIMIT)
-                .withStatorCurrentLimitEnabled(false)
-                .withRampRate(SpindexerSettings.RAMP_RATE)
-
-                .withPIDConstants(SpindexerGains.kP, SpindexerGains.kI, SpindexerGains.kD, 0)
-                .withFFConstants(SpindexerGains.kS, SpindexerGains.kV, SpindexerGains.kA, 0)
-
-                .withSensorToMechanismRatio(SpindexerSettings.GEAR_RATIO);
-        }
-        TalonFXConfig spindexerLeadConfig = instantiateConfig();
-        TalonFXConfig spindexerFollowConfig = instantiateConfig();
+        TalonFXConfig SPINDEXER_MOTOR_CONFIG =
+                new TalonFXConfig()
+                        .withInvertedValue(InvertedValue.Clockwise_Positive)
+                        .withNeutralMode(NeutralModeValue.Brake)
+                        .withSupplyCurrentLimit(SpindexerSettings.SUPPLY_CURRENT_LIMIT)
+                        .withStatorCurrentLimitEnabled(false)
+                        .withRampRate(SpindexerSettings.RAMP_RATE)
+                        .withPIDConstants(
+                                SpindexerGains.kP, SpindexerGains.kI, SpindexerGains.kD, 0)
+                        .withFFConstants(SpindexerGains.kS, SpindexerGains.kV, SpindexerGains.kA, 0)
+                        .withSensorToMechanismRatio(SpindexerSettings.GEAR_RATIO);
     }
 
     interface SpindexerGains {
