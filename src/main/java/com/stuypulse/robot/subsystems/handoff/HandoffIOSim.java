@@ -6,6 +6,7 @@ package com.stuypulse.robot.subsystems.handoff;
 
 import static org.wpilib.units.Units.KilogramSquareMeters;
 
+import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceIds;
 import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffSettings;
 import com.stuypulse.robot.util.talonfx.sim.SystemSim;
@@ -44,5 +45,14 @@ public class HandoffIOSim extends HandoffIOBase {
         this.handoffSim = handoffSim;
         this.handoffLeaderMotor = handoffLeaderMotor;
         this.handoffFollowerMotor = handoffFollowerMotor;
+    }
+
+    @Override
+    public void updateInputs(HandoffIOInputs inputs) {
+        handoffSim.update(GlobalSettings.DT);
+        handoffLeaderMotor.refresh();
+        handoffFollowerMotor.refresh();
+
+        super.updateInputs(inputs);
     }
 }
