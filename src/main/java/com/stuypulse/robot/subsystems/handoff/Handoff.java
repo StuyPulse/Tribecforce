@@ -60,9 +60,9 @@ public class Handoff extends PeriodicSubsystem {
         }
 
         switch (state) {
-            case FOWARD -> runHandOffDutyCycle(HandoffSettings.FORWARD_DUTY_CYCLE);
+            case FOWARD -> runHandoffDutyCycle(HandoffSettings.FORWARD_DUTY_CYCLE);
 
-            case REVERSE -> runHandOffDutyCycle(HandoffSettings.REVERSE_DUTY_CYCLE);
+            case REVERSE -> runHandoffDutyCycle(HandoffSettings.REVERSE_DUTY_CYCLE);
 
             case STOP -> stopHandoff();
         }
@@ -81,7 +81,7 @@ public class Handoff extends PeriodicSubsystem {
         return state;
     }
 
-    private void runHandOffDutyCycle(double dutyCycle) {
+    private void runHandoffDutyCycle(double dutyCycle) {
         outputs.handoffMode = HandoffIOOutputMode.DUTY_CYCLE;
         outputs.handoffDutyCycle = dutyCycle;
     }
@@ -96,21 +96,21 @@ public class Handoff extends PeriodicSubsystem {
                         > HandoffSettings.HANDOFF_STALL_CURRENT_AMPS.get());
     }
 
-    public Command runHandOffFoward() {
+    public Command runHandoffFoward() {
         return run(coroutine -> {
                     setState(HandoffState.FOWARD);
                 })
                 .named("Handoff Foward");
     }
 
-    public Command runHandOffReverse() {
+    public Command runHandoffReverse() {
         return run(coroutine -> {
                     setState(HandoffState.REVERSE);
                 })
                 .named("Handoff Reverse");
     }
 
-    public Command stopHandOffCommand() {
+    public Command stopHandoffCommand() {
         return run(coroutine -> {
                     setState(HandoffState.STOP);
                 })
