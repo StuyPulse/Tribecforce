@@ -3,13 +3,7 @@
 /* This work is licensed under the terms of the MIT license.  */
 /**************************************************************/
 package com.stuypulse.robot.subsystems.handoff;
-
-import static org.wpilib.units.Units.*;
-
-import org.wpilib.units.measure.AngularVelocity;
-import org.wpilib.units.measure.Current;
-import org.wpilib.units.measure.Temperature;
-import org.wpilib.units.measure.Voltage;
+import com.stuypulse.robot.util.talonfx.logged.TalonFXInputs;
 
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -17,17 +11,8 @@ import org.littletonrobotics.junction.AutoLogOutput;
 public interface HandoffIO {
     @AutoLog
     public static class HandoffIOInputs {
-        public Current motorLeadSupplyCurrent = Amps.zero();
-        public Current motorLeadStatorCurrent = Amps.zero();
-        public Temperature motorLeadTemperature = Celsius.zero();
-        public AngularVelocity motorLeadVelocity = DegreesPerSecond.zero();
-        public Voltage motorLeadAppliedVoltage = Volts.zero();
-
-        public Current motorFollowSupplyCurrent = Amps.zero();
-        public Current motorFollowStatorCurrent = Amps.zero();
-        public Temperature motorFollowTemperature = Celsius.zero();
-        public AngularVelocity motorFollowVelocity = DegreesPerSecond.zero();
-        public Voltage motorFollowAppliedVoltage = Volts.zero();
+        public TalonFXInputs handoffMotorLeaderInputs = new TalonFXInputs();
+        public TalonFXInputs handoffMotorFollowerInputs = new TalonFXInputs();
     }
 
     public enum HandoffIOOutputMode {

@@ -92,7 +92,7 @@ public class Handoff extends PeriodicSubsystem {
 
     public boolean isHandoffStalling() {
         return handoffStallingDebouncer.calculate(
-                inputs.motorLeadSupplyCurrent.abs(Amps)
+                inputs.handoffMotorLeaderInputs.supplyCurrent.abs(Amps)
                         > HandoffSettings.HANDOFF_STALL_CURRENT_AMPS.get());
     }
 
