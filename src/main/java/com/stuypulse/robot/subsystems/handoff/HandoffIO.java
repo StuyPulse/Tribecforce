@@ -22,10 +22,10 @@ public interface HandoffIO {
     }
 
     public static class HandoffIOOutputs {
-        @AutoLogOutput(key = "Handoff/Duty Cycle")
+        @AutoLogOutput(key = "Handoff/Output Mode")
         public HandoffIOOutputMode handoffMode = HandoffIOOutputMode.DUTY_CYCLE;
 
-        @AutoLogOutput(key = "Handoff/Stop")
+        @AutoLogOutput(key = "Handoff/Target Duty Cycle")
         public double handoffDutyCycle = 0.0;
     }
 
