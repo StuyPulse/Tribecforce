@@ -82,6 +82,7 @@ public class Handoff extends PeriodicSubsystem {
         outputs.handoffMode = HandoffIOOutputMode.STOP;
     }
 
+    @AutoLogOutput(key = "Handoff/Is Stalling")
     public boolean isHandoffStalling() {
         return handoffStallingDebouncer.calculate(
                 inputs.handoffMotorLeaderInputs.supplyCurrent.abs(Amps)
@@ -89,6 +90,6 @@ public class Handoff extends PeriodicSubsystem {
     }
 
     public Command commandHandoffState(HandoffState state) {
-        return run(coroutine -> this.state = state).named(getName() + "Set" + state + "State");
+        return run(coroutine -> this.state = state).named("Set " + getName() + " state to " + state);
     }
 }
