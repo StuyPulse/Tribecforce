@@ -26,6 +26,8 @@ public interface GlobalSettings {
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Vision", true);
         LoggedNetworkBoolean INTAKE =
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Intake", true);
+        LoggedNetworkBoolean HANDOFF =
+                new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Handoff", true);
     }
 
     /** What mode the robot is in when running a simulation. */

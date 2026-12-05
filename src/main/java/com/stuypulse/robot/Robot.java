@@ -16,6 +16,10 @@ import com.stuypulse.robot.subsystems.intake.Intake;
 import com.stuypulse.robot.subsystems.intake.IntakeIO;
 import com.stuypulse.robot.subsystems.intake.IntakeIOReal;
 import com.stuypulse.robot.subsystems.intake.IntakeIOSim;
+import com.stuypulse.robot.subsystems.handoff.Handoff;
+import com.stuypulse.robot.subsystems.handoff.HandoffIO;
+import com.stuypulse.robot.subsystems.handoff.HandoffIOReal;
+import com.stuypulse.robot.subsystems.handoff.HandoffIOSim;
 import com.stuypulse.robot.subsystems.swerve.GyroIO;
 import com.stuypulse.robot.subsystems.swerve.GyroIOPigeon2;
 import com.stuypulse.robot.subsystems.swerve.ModuleIO;
@@ -90,6 +94,7 @@ public class Robot extends LoggedOpModeRobot {
     public final Swerve swerve;
     public final Vision vision;
     public final Intake intake;
+    public final Handoff handoff;
     public final Scheduler defaultScheduler;
 
     public Robot() {
@@ -116,6 +121,8 @@ public class Robot extends LoggedOpModeRobot {
                                             camera.getName(), camera.getRobotToCamera()));
                 }
                 intake = new Intake(new IntakeIOReal());
+
+                handoff = new Handoff(new HandoffIOReal());
             }
 
             case SIM -> {
@@ -133,6 +140,8 @@ public class Robot extends LoggedOpModeRobot {
                                     camera.getName(), camera.getRobotToCamera(), swerve::getPose));
                 }
                 intake = new Intake(new IntakeIOSim());
+
+                handoff = new Handoff(new HandoffIOSim());
             }
 
             default -> {
@@ -147,6 +156,8 @@ public class Robot extends LoggedOpModeRobot {
                     visionIOMap.put(camera, new VisionIO() {});
                 }
                 intake = new Intake(new IntakeIO() {});
+
+                handoff = new Handoff(new HandoffIO() {});
             }
         }
         vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
