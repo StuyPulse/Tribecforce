@@ -5,7 +5,7 @@
 package com.stuypulse.robot.subsystems.handoff;
 
 import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceIds;
-import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffMotorConfigs;
+import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceConfigs;
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 public class HandoffIOReal extends HandoffIOBase {
@@ -15,8 +15,8 @@ public class HandoffIOReal extends HandoffIOBase {
         final LoggedTalonFX handoffMotorFollower =
                 new LoggedTalonFX(HandoffDeviceIds.FOLLOWER_MOTOR);
 
-        HandoffMotorConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffMotorLeader);
-        HandoffMotorConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffMotorFollower);
+        HandoffDeviceConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffMotorLeader);
+        HandoffDeviceConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffMotorFollower);
         super(handoffMotorLeader, handoffMotorFollower);
     }
 }

@@ -8,7 +8,7 @@ import static org.wpilib.units.Units.KilogramSquareMeters;
 
 import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceIds;
-import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffMotorConfigs;
+import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceConfigs;
 import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffSettings;
 import com.stuypulse.robot.util.talonfx.sim.SystemSim;
 import com.stuypulse.robot.util.talonfx.sim.TalonFXSimulation;
@@ -41,8 +41,8 @@ public class HandoffIOSim extends HandoffIOBase {
                 new TalonFXSimulation(
                         HandoffDeviceIds.FOLLOWER_MOTOR, HandoffSettings.GEAR_RATIO, handoffSim);
         
-        HandoffMotorConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffLeaderMotor);
-        HandoffMotorConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffFollowerMotor);
+        HandoffDeviceConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffLeaderMotor);
+        HandoffDeviceConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffFollowerMotor);
 
         handoffFollowerMotor.linkToReference(handoffLeaderMotor);
 

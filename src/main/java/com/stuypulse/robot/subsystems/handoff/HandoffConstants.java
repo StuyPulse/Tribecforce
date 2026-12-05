@@ -54,7 +54,7 @@ public interface HandoffConstants {
         double kA = 0.00284;
     }
 
-    public interface HandoffMotorConfigs {
+    public interface HandoffDeviceConfigs {
         TalonFXConfig HANDOFF_MOTOR_CONFIG =
                 new TalonFXConfig()
                         .withInvertedValue(InvertedValue.Clockwise_Positive)
