@@ -55,4 +55,6 @@ public interface IntakeIO {
     default void updateInputs(IntakeIOInputs inputs) {}
 
     default void applyOutputs(IntakeIOOutputs outputs) {}
+
+    default void seedPivot(Angle position) {};
 } 

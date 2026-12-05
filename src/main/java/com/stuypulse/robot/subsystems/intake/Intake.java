@@ -1,15 +1,21 @@
 package com.stuypulse.robot.subsystems.intake;
 
+import static org.wpilib.units.Units.Amps;
+
 import com.stuypulse.robot.constants.GlobalSettings;
-import com.stuypulse.robot.subsystems.intake.IntakeIO.IntakeIOInputs;
+import com.stuypulse.robot.subsystems.intake.IntakeConstants.IntakeSettings;
 import com.stuypulse.robot.subsystems.intake.IntakeIO.IntakeIOOutputs;
 import com.stuypulse.robot.subsystems.intake.IntakeIO.PivotIOOutputMode;
 import com.stuypulse.robot.subsystems.intake.IntakeIO.RollerIOOutputMode;
+import com.stuypulse.robot.util.DualDebouncer;
 import com.stuypulse.robot.util.PeriodicSubsystem;
 
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.command3.Command;
 import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
+import org.wpilib.units.Units;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Current;
 import org.wpilib.units.measure.Voltage;
@@ -19,11 +25,13 @@ public class Intake extends PeriodicSubsystem {
     private final IntakeIOInputsAutoLogged inputs;
     private final IntakeIOOutputs outputs;
 
+    private final DualDebouncer pivotPositionDebouncer;
+    private final Debouncer pivotStallingDebouncer; 
+
     @AutoLogOutput
     private PivotState pivotState;
     @AutoLogOutput 
     private RollerState rollerState;
-
 
     public enum PivotState {
         DEPLOY,
@@ -43,6 +51,8 @@ public class Intake extends PeriodicSubsystem {
         inputs = new IntakeIOInputsAutoLogged();
         outputs = new IntakeIOOutputs();
 
+        pivotPositionDebouncer = new DualDebouncer(0.5, 0.1);
+        pivotStallingDebouncer = new Debouncer(1, DebounceType.BOTH);
 
         pivotState = PivotState.STOW;
         rollerState = RollerState.STOP;
@@ -76,6 +86,18 @@ public class Intake extends PeriodicSubsystem {
         outputs.pivotMode = PivotIOOutputMode.STOP;
     }
 
+    private boolean pivotBelowThreshold() {
+        return pivotPositionDebouncer.calculate(inputs.pivotInputs.position.gt(IntakeSettings.ANGLE_THRESHOLD_FOR_HOLDING_VOLTAGE));
+    }
+
+    private boolean canRunRollers() {
+        return inputs.pivotInputs.position.lte(IntakeSettings.ROLLER_START_THRESHOLD);
+    }
+
+    private boolean pivotStalling() {
+        return pivotStallingDebouncer.calculate(inputs.pivotInputs.statorCurrent.abs(Amps) > IntakeSettings.PIVOT_STALL_CURRENT.in(Amps));
+    }
+
     @Override 
     public void periodic() {
         io.updateInputs(inputs);
@@ -87,5 +109,53 @@ public class Intake extends PeriodicSubsystem {
             return;
         }
 
+        switch (pivotState) {
+            case DEPLOY -> {
+                if (pivotBelowThreshold()) {
+                    runPivotTorqueCurrent(IntakeSettings.PUSHDOWN_CURRENT);
+                } else {
+                    runPivotPosition(IntakeSettings.PIVOT_DEPLOY_ANGLE);
+                }
+            } 
+
+            case STOW -> runPivotPosition(IntakeSettings.PIVOT_STOW_ANGLE); 
+
+            case DIGEST -> runPivotPosition(IntakeSettings.PIVOT_DIGEST_ANGLE);
+
+            case HOME -> {
+                runPivotVoltage(IntakeSettings.HOMING_VOLTAGE);
+                if (pivotStalling()) io.seedPivot(IntakeSettings.PIVOT_DEPLOY_ANGLE); 
+            }
+        }
+
+        if (canRunRollers()) {
+            switch (rollerState) {
+                case FORWARD -> runRollersDutyCycle(1);
+                case REVERSE -> runRollersDutyCycle(-1);
+                case STOP -> stopRollers();
+            }
+        } else {
+            stopRollers();
+        }
+    }
+
+    @Override 
+    public void periodicAfterScheduler() {
+        io.applyOutputs(outputs);
+    }
+
+    private Command setStates(PivotState pivot, RollerState rollers, String name) {
+        return run(coroutine -> {
+            pivotState = pivot;
+            rollerState = rollers;
+        }).named(name);
+    }
+
+    public Command deploy() {
+        return setStates(PivotState.DEPLOY, RollerState.FORWARD, "Intake Deploy");
+    }
+
+    public Command stow() {
+        return setStates(PivotState.STOW, RollerState.STOP, "Intake Stop");
     }
 }
