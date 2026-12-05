@@ -12,6 +12,10 @@ import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.generated.BuildConstants;
 import com.stuypulse.robot.opmodes.AutonOpMode;
 import com.stuypulse.robot.opmodes.sysid.SwerveDriveSysId;
+import com.stuypulse.robot.subsystems.intake.Intake;
+import com.stuypulse.robot.subsystems.intake.IntakeIO;
+import com.stuypulse.robot.subsystems.intake.IntakeIOReal;
+import com.stuypulse.robot.subsystems.intake.IntakeIOSim;
 import com.stuypulse.robot.subsystems.swerve.GyroIO;
 import com.stuypulse.robot.subsystems.swerve.GyroIOPigeon2;
 import com.stuypulse.robot.subsystems.swerve.ModuleIO;
@@ -85,6 +89,7 @@ public class Robot extends LoggedOpModeRobot {
             new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic controller
     public final Swerve swerve;
     public final Vision vision;
+    public final Intake intake;
     public final Scheduler defaultScheduler;
 
     public Robot() {
@@ -110,6 +115,7 @@ public class Robot extends LoggedOpModeRobot {
                                     : new VisionIOPhoton(
                                             camera.getName(), camera.getRobotToCamera()));
                 }
+                intake = new Intake(new IntakeIOReal());
             }
 
             case SIM -> {
@@ -126,6 +132,7 @@ public class Robot extends LoggedOpModeRobot {
                             new VisionIOPhotonSim(
                                     camera.getName(), camera.getRobotToCamera(), swerve::getPose));
                 }
+                intake = new Intake(new IntakeIOSim());
             }
 
             default -> {
@@ -139,6 +146,7 @@ public class Robot extends LoggedOpModeRobot {
                 for (Camera camera : Camera.values()) {
                     visionIOMap.put(camera, new VisionIO() {});
                 }
+                intake = new Intake(new IntakeIO() {});
             }
         }
         vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);

@@ -34,14 +34,23 @@ public class IntakeIOSim extends IntakeIOBase {
                                 IntakeSettings.PIVOT_GEAR_RATIO,
                                 IntakeSettings.PIVOT_MOI.in(KilogramSquareMeters),
                                 IntakeSettings.PIVOT_LENGTH.in(Meters),
-                                IntakeSettings.PIVOT_STOW_ANGLE.in(Radians),
                                 IntakeSettings.PIVOT_DEPLOY_ANGLE.in(Radians),
+                                IntakeSettings.PIVOT_STOW_ANGLE.in(Radians),
                                 true,
                                 IntakeSettings.PIVOT_STOW_ANGLE.in(Radians)));
-        SystemSim<DCMotorSim> rollerSystemTemp = SystemSim.of(new DCMotorSim(Models.singleJointedArmFromPhysicalConstants(DCMotor.getKrakenX60Foc(2), 0.01, 1), DCMotor.getKrakenX60Foc(2)));
-        TalonFXSimulation pivotTemp = new TalonFXSimulation(IntakePorts.PIVOT, IntakeSettings.PIVOT_GEAR_RATIO, pivotSystemTemp);
-        TalonFXSimulation rollerLeaderTemp = new TalonFXSimulation(IntakePorts.ROLLER_LEADER, 1, rollerSystemTemp);
-        TalonFXSimulation rollerFollowerTemp = new TalonFXSimulation(IntakePorts.ROLLER_FOLLOWER, 1, rollerSystemTemp);
+        SystemSim<DCMotorSim> rollerSystemTemp =
+                SystemSim.of(
+                        new DCMotorSim(
+                                Models.singleJointedArmFromPhysicalConstants(
+                                        DCMotor.getKrakenX60Foc(2), 0.01, 1),
+                                DCMotor.getKrakenX60Foc(2)));
+        TalonFXSimulation pivotTemp =
+                new TalonFXSimulation(
+                        IntakePorts.PIVOT, IntakeSettings.PIVOT_GEAR_RATIO, pivotSystemTemp);
+        TalonFXSimulation rollerLeaderTemp =
+                new TalonFXSimulation(IntakePorts.ROLLER_LEADER, 1, rollerSystemTemp);
+        TalonFXSimulation rollerFollowerTemp =
+                new TalonFXSimulation(IntakePorts.ROLLER_FOLLOWER, 1, rollerSystemTemp);
         super(pivotTemp, rollerLeaderTemp, rollerFollowerTemp);
 
         pivotSystem = pivotSystemTemp;
@@ -53,7 +62,7 @@ public class IntakeIOSim extends IntakeIOBase {
         rollerFollowerSim.linkToReference(rollerLeaderSim);
     }
 
-    @Override 
+    @Override
     public void updateInputs(IntakeIOInputs inputs) {
         pivotSystem.update(GlobalSettings.DT);
         rollersSystem.update(GlobalSettings.DT);

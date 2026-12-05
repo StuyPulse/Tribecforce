@@ -7,6 +7,8 @@ package com.stuypulse.robot.subsystems.intake;
 import com.stuypulse.robot.subsystems.intake.IntakeConstants.IntakeDeviceConfigs;
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
+import org.wpilib.units.measure.Angle;
+
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -74,5 +76,10 @@ public abstract class IntakeIOBase implements IntakeIO {
 
             case STOP -> rollerLeader.stopMotor();
         }
+    }
+
+    @Override
+    public void seedPivot(Angle position) {
+        pivotMotor.setPosition(position);
     }
 }
