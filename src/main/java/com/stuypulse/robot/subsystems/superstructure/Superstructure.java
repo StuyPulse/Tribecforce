@@ -18,45 +18,52 @@ import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
 
 import static org.wpilib.units.Units.Rotations;
 
+import java.util.function.Supplier;
+
 import org.wpilib.command3.Command;
 import org.wpilib.command3.StateMachine;
 import org.wpilib.command3.StateMachine.State;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.units.measure.Angle;
 
 public class Superstructure extends PeriodicSubsystem {
     private final Turret turret;
     private final Shooter shooter;
     private final Hood hood;
-    private final Swerve swerve; // this should not be happening. inject better
+    private final Supplier<Pose2d> swervePoseSupplier; // this should not be happening. inject better
 
     private final StateMachine stateMachine;
     private TurretState turretState;
 
     private final SOTMCalculator sotmCalculator;
     private final InterpolationCalculator interpolator;
-    private final TurretAngleCalculator turretCalculator;
 
     public Superstructure(Turret turret, Shooter shooter, Hood hood, Swerve swerve) {
         this.turret = turret;
         this.shooter = shooter;
         this.hood = hood;
-        this.swerve = swerve;
+        this.swervePoseSupplier = swerve::getPose;
         this.stateMachine = new StateMachine("SuperstructureOrchestrator");
-        State idk = stateMachine.addState(Command.noRequirements(coroutine -> {}).named(""));
+        State idk = stateMachine.addState(Command.noRequirements(coroutine -> {
+        }).named(""));
         stateMachine.setInitialState(idk);
         // TODO: add states
         this.turretState = TurretState.IDLE;
 
-        this.turretCalculator = new TurretAngleCalculator(this::getTurretPose, swerve::getRotation);
         this.interpolator = new InterpolationCalculator(this::getTurretPose);
-        this.sotmCalculator = new SOTMCalculator(interpolator, hood::getHoodAngle, turret::getTurretAngle, shooter::getShooterRPM, swerve)
+        this.sotmCalculator = new SOTMCalculator(interpolator, hood.getHoodAngle(), shooter.getShooterRPM(),
+                this::getTurretPose, swerve::getPose, swerve::getVelocities);
     }
 
     private Pose2d getTurretPose() {
-        Pose2d robotPose = swerve.getPose();
+        Pose2d robotPose = swervePoseSupplier.get();
         return new Pose2d(
-                robotPose.getTranslation().plus(TurretConstants.TurretSettings.TURRET_OFFSET.getTranslation().rotateBy(robotPose.getRotation())),
+                robotPose.getTranslation()
+                        .plus(TurretConstants.TurretSettings.TURRET_OFFSET.getTranslation()
+                                .rotateBy(robotPose.getRotation())),
                 robotPose.getRotation().plus(new Rotation2d(turret.getTurretAngle())));
     }
 
@@ -69,8 +76,7 @@ public class Superstructure extends PeriodicSubsystem {
         FERRY("Ferry"),
         LEFT_CORNER("LeftCorner"),
         RIGHT_CORNER("RightCorner"),
-        KB("KitBot"), // kitbot shot up against hub
-        TESTING("Testing");
+        KB("KitBot"); // kitbot shot up against hub
 
         private String name;
 
@@ -88,22 +94,26 @@ public class Superstructure extends PeriodicSubsystem {
         return run(coroutine -> this.turretState = state).named(getName() + "SetTurret" + state + "State");
     }
 
+    private Angle getTargetAngle(Pose2d target) {
+        return TurretAngleCalculator.getPointAtTargetAngle(target.getTranslation(), getTurretPose().getTranslation(),
+                swervePoseSupplier.get().getRotation().getMeasure());
+    }
+
     @Override
     public void periodic() {
         if (!GlobalSettings.EnabledSubsystems.TURRET.get()) {
             turret.runTurretStop();
         }
-        switch (turretState) {
-            case IDLE -> turret.getTurretAngle(); 
+        Angle turretTargetAngle = switch (turretState) {
+            case IDLE -> turret.getTurretAngle();
             case ZERO -> Rotations.zero();
-            case SCORE -> turretCalculator.getPointAtTargetAngle(FieldConstants.HUB_CENTER.getTranslation());
-            case SOTM -> SOTMCalculator.calculateTurretAngleSOTM();
-            case FOTM -> SOTMCalculator.calculateTurretAngleFOTM();
-            case FERRY -> getFerryAngle();
-            case LEFT_CORNER -> Settings.Superstructure.Turret.LEFT_CORNER;
-            case RIGHT_CORNER -> Settings.Superstructure.Turret.RIGHT_CORNER;
-            case KB -> Settings.Superstructure.Turret.KB;
-            case TESTING -> driverInputToAngle();
+            case SCORE -> getTargetAngle(FieldConstants.HUB_CENTER);
+            case SOTM -> sotmCalculator.calculateTurretAngleSOTM();
+            case FOTM -> sotmCalculator.calculateTurretAngleFOTM();
+            case FERRY -> getTargetAngle(FieldConstants.getFerryZonePose(swervePoseSupplier.get()));
+            case LEFT_CORNER -> TurretConstants.TurretSettings.LEFT_CORNER;
+            case RIGHT_CORNER -> TurretConstants.TurretSettings.RIGHT_CORNER;
+            case KB -> TurretConstants.TurretSettings.KB;
         };
     }
 }

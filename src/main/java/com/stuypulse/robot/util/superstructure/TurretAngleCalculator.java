@@ -8,8 +8,10 @@ import com.stuypulse.robot.Robot;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants;
 
 import static org.wpilib.units.Units.Degrees;
-import org.wpilib.math.geometry.Rotation2d;
+import static org.wpilib.units.Units.Radians;
+
 import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.units.measure.Angle;
 
 public class TurretAngleCalculator {
     private static final double MAX_ANGLE_DEGREES = TurretConstants.TurretSettings.MAX_THEORETICAL_ROTATION.in(Degrees);
@@ -36,11 +38,11 @@ public class TurretAngleCalculator {
         return values;
     }
 
-    public static Rotation2d getAbsoluteAngle(double encoder17TValue, double encoder18TValue) {
+    public static Angle getAbsoluteAngle(double encoder17tValueDegrees, double encoder18tValueDegrees) {
         double leastDistance = Double.MAX_VALUE;
         for (int i = 0; i < NUM_POINTS; i++) {
-            double diff17 = Math.abs(encoder17TValue - ARRAY_17T[i]);
-            double diff18 = Math.abs(encoder18TValue - ARRAY_18T[i]);
+            double diff17 = Math.abs(encoder17tValueDegrees - ARRAY_17T[i]);
+            double diff18 = Math.abs(encoder18tValueDegrees - ARRAY_18T[i]);
 
             diff17 = Math.min(diff17, 360.0 - diff17);
             diff18 = Math.min(diff18, 360.0 - diff18);
@@ -56,26 +58,30 @@ public class TurretAngleCalculator {
             }
         }
 
-        return Rotation2d.fromDegrees(mechanismAngles[leastDistanceIndex]);
+        return Degrees.of(mechanismAngles[leastDistanceIndex]);
+    }
+
+    public static Angle getAbsoluteAngle(Angle encoder17tValue, Angle encoder18tValue) {
+        return TurretAngleCalculator.getAbsoluteAngle(encoder17tValue.in(Degrees), encoder18tValue.in(Degrees));
     }
 
     public static int lowestDistanceIndex() {
         return leastDistanceIndex;
     }
 
-    public static Rotation2d getPointAtTargetAngle(Translation2d targetTranslation, Translation2d turretTranslation, Rotation2d robotHeading) {
+    public static Angle getPointAtTargetAngle(Translation2d targetTranslation, Translation2d turretTranslation, Angle robotHeading) {
         // https://www.youtube.com/watch?v=_VuZZ9_58Wg
 
-        double yaw =
-                Math.atan2(
+        double yaw = Math.atan2(
                         targetTranslation.getY() - turretTranslation.getY(),
                         targetTranslation.getX() - turretTranslation.getX());
 
-        Rotation2d targetAngle =
+        //calculate with doubles to avoid overhead
+        double targetAngle =
                 Robot.isReal()
-                        ? Rotation2d.fromRadians(-yaw).plus(robotHeading)
-                        : Rotation2d.fromRadians(yaw).minus(robotHeading);
+                        ? -yaw + robotHeading.in(Radians)
+                        : yaw - robotHeading.in(Radians);
 
-        return targetAngle;
+        return Radians.of(targetAngle);
     }
 }

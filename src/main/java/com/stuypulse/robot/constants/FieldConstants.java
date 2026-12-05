@@ -68,7 +68,7 @@ public interface FieldConstants {
 
     double FERRY_SWITCH_TRIGGER_METERS_FROM_EDGE = Units.inchesToMeters(75);
 
-    public static Pose2d getFerryZonePose(Translation2d robot) {
+    public static Pose2d getFerryZonePose(Pose2d robot) {
         double fieldMidY = FIELD_LAYOUT.width / 2.0;
 
         if (robot.getY() > fieldMidY) {

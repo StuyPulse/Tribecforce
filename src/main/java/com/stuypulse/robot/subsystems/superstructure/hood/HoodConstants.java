@@ -4,8 +4,11 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.hood;
 
+import static org.wpilib.units.Units.Degrees;
+import static org.wpilib.units.Units.Rotations;
+
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
-import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.units.measure.Angle;
 
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -33,13 +36,13 @@ public interface HoodConstants {
         double ENCODER_TO_MECH = 11.0;
         double HOOD_HOMING_VOLTAGE = 0.5;
 
-        Rotation2d ENCODER_OFFSET = Rotation2d.fromRotations(0.795);
+        Angle ENCODER_OFFSET = Rotations.of(0.795);
 
-        Rotation2d MAX_FROM_HORIZON = Rotation2d.fromDegrees(45.0);
-        Rotation2d MIN_FROM_HORIZON = Rotation2d.fromDegrees(15.0);
-        Rotation2d SOFT_LIMIT = Rotation2d.fromDegrees(.25);
-        Rotation2d FORWARD_SOFT_LIMIT = MAX_FROM_HORIZON.minus(SOFT_LIMIT);
-        Rotation2d REVERSE_SOFT_LIMIT = MIN_FROM_HORIZON.plus(SOFT_LIMIT);
+        Angle MAX_FROM_HORIZON = Degrees.of(45.0);
+        Angle MIN_FROM_HORIZON = Degrees.of(15.0);
+        Angle SOFT_LIMIT = Degrees.of(.25);
+        Angle FORWARD_SOFT_LIMIT = MAX_FROM_HORIZON.minus(SOFT_LIMIT);
+        Angle REVERSE_SOFT_LIMIT = MIN_FROM_HORIZON.plus(SOFT_LIMIT);
 
         double STALL_CURRENT_LIMIT = 0.55;
         double STALL_DEBOUNCE = 0.5;
@@ -47,14 +50,14 @@ public interface HoodConstants {
         public interface Angles {
             LoggedNetworkNumber MANUAL_OVERRIDE = new LoggedNetworkNumber(
                     "InterpolationTesting/Shoot State Target Angle (deg)", 44.0);
-            Rotation2d MAX = FORWARD_SOFT_LIMIT;
-            Rotation2d MIN = REVERSE_SOFT_LIMIT;
-            Rotation2d FERRY_ANGLE = MAX;// Rotation2d.fromDegrees(44.0);
+            Angle MAX = FORWARD_SOFT_LIMIT;
+            Angle MIN = REVERSE_SOFT_LIMIT;
+            Angle FERRY_ANGLE = MAX;// Degrees.of(44.0);
 
-            Rotation2d STOW = Rotation2d.fromDegrees(21.0);
-            Rotation2d KB = Rotation2d.fromDegrees(20.0);
-            Rotation2d LEFT_CORNER = Rotation2d.fromDegrees(39.0);
-            Rotation2d RIGHT_CORNER = Rotation2d.fromDegrees(39.0);
+            Angle STOW = Degrees.of(21.0);
+            Angle KB = Degrees.of(20.0);
+            Angle LEFT_CORNER = Degrees.of(39.0);
+            Angle RIGHT_CORNER = Degrees.of(39.0);
         }
     }
 
@@ -79,11 +82,11 @@ public interface HoodConstants {
                 .withFFConstants(HoodGains.kS, HoodGains.kV, HoodGains.kA, 0)
                 .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign, 0)
                 .withSensorToMechanismRatio(HoodSettings.GEAR_RATIO)
-                .withSoftLimits(true, true, HoodSettings.FORWARD_SOFT_LIMIT.getRotations(),
-                        HoodSettings.REVERSE_SOFT_LIMIT.getRotations());
+                .withSoftLimits(true, true, HoodSettings.FORWARD_SOFT_LIMIT,
+                        HoodSettings.REVERSE_SOFT_LIMIT);
         CANCoderConfig HOOD_ENCODER_CONFIG = new CANCoderConfig()
                 .withSensorDirection(SensorDirectionValue.CounterClockwise_Positive)
                 .withAbsoluteSensorDiscontinuityPoint(1.0)
-                .withMagnetOffset(HoodSettings.ENCODER_OFFSET.getRotations());
+                .withMagnetOffset(HoodSettings.ENCODER_OFFSET);
     }
 }

@@ -16,12 +16,12 @@ import com.stuypulse.robot.util.superstructure.InterpolationCalculator.Interpola
 import com.stuypulse.robot.util.superstructure.InterpolationCalculator.InterpolatedShotInfo;
 
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.geometry.Twist2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.smartdashboard.FieldObject2d;
+import org.wpilib.units.measure.Angle;
 
 public class SOTMCalculator {
     // private final LoggedNetworkBoolean accountForAccel = new LoggedNetworkBoolean(
@@ -46,14 +46,14 @@ public class SOTMCalculator {
     private FieldObject2d virtualFerryPose2d;
 
     public record MoveSolution(
-            Rotation2d targetHoodAngle,
-            Rotation2d targetTurretAngle,
+            Angle targetHoodAngle,
+            Angle targetTurretAngle,
             double targetShooterRPM,
             Pose2d virtualPose,
             double flightTime) {
     }
 
-    public SOTMCalculator(InterpolationCalculator interpolator, Rotation2d hoodAngle, double shooterRPM,
+    public SOTMCalculator(InterpolationCalculator interpolator, Angle hoodAngle, double shooterRPM,
             Supplier<Pose2d> turretPoseSupplier, Supplier<Pose2d> swervePoseSupplier, Supplier<ChassisVelocities> swerveVelocitiesSupplier) {
         this.interpolator = interpolator;
         this.turretPoseSupplier = turretPoseSupplier;
@@ -62,16 +62,16 @@ public class SOTMCalculator {
         
         hubSol = new MoveSolution(
                 hoodAngle,
-                turretPoseSupplier.get().getRotation(),
+                turretPoseSupplier.get().getRotation().getMeasure(),
                 shooterRPM,
                 FieldConstants.HUB_CENTER,
                 0.0);
 
         ferrySol = new MoveSolution(
                 hoodAngle,
-                turretPoseSupplier.get().getRotation(),
+                turretPoseSupplier.get().getRotation().getMeasure(),
                 shooterRPM,
-                FieldConstants.getFerryZonePose(swervePoseSupplier.get().getTranslation()),
+                FieldConstants.getFerryZonePose(swervePoseSupplier.get()),
                 0.0);
 
         hubPose2d = FieldConstants.FIELD_2D.getObject("hubPose");
@@ -86,7 +86,7 @@ public class SOTMCalculator {
     private MoveSolution solveSOTM(
             Pose2d turretPose,
             Pose2d targetPose,
-            Rotation2d robotHeading,
+            Angle robotHeading,
             double vTurretX,
             double vTurretY,
             int maxIterations,
@@ -178,7 +178,7 @@ public class SOTMCalculator {
     private MoveSolution solveFOTM(
             Pose2d turretPose,
             Pose2d targetPose,
-            Rotation2d robotHeading,
+            Angle robotHeading,
             double vTurretX,
             double vTurretY,
             int maxIterations,
@@ -326,7 +326,7 @@ public class SOTMCalculator {
         hubSol = solveSOTM(
                 futureTurretPose,
                 FieldConstants.HUB_CENTER,
-                futureRobotPose.getRotation(),
+                futureRobotPose.getRotation().getMeasure(),
                 vTurretX,
                 vTurretY,
                 SuperstructureSettings.SOTM.MAX_ITERATIONS,
@@ -353,7 +353,7 @@ public class SOTMCalculator {
     public void updateFOTMSolution() {
         Pose2d turretPose = turretPoseSupplier.get();
         Pose2d robotPose = swervePoseSupplier.get();
-        Pose2d ferryPose = FieldConstants.getFerryZonePose(turretPose.getTranslation());
+        Pose2d ferryPose = FieldConstants.getFerryZonePose(turretPose);
 
         ChassisVelocities robotRelativeSpeeds = swerveVelocitiesSupplier.get();
         ChassisVelocities fieldRelativeSpeeds = robotRelativeSpeeds.toFieldRelative(
@@ -379,7 +379,7 @@ public class SOTMCalculator {
         ferrySol = solveFOTM(
                 futureTurretPose,
                 ferryPose,
-                futureRobotPose.getRotation(),
+                futureRobotPose.getRotation().getMeasure(),
                 vTurretX,
                 vTurretY,
                 SuperstructureSettings.SOTM.MAX_ITERATIONS,
@@ -401,11 +401,11 @@ public class SOTMCalculator {
         // futureTurretPose.getTranslation().getDistance(ferrySol.virtualPose().getTranslation()));
     }
 
-    public Rotation2d calculateHoodAngleSOTM() {
+    public Angle calculateHoodAngleSOTM() {
         return hubSol.targetHoodAngle();
     }
 
-    public Rotation2d calculateTurretAngleSOTM() {
+    public Angle calculateTurretAngleSOTM() {
         return hubSol.targetTurretAngle();
     }
 
@@ -413,14 +413,14 @@ public class SOTMCalculator {
         return hubSol.targetShooterRPM();
     }
 
-    public Rotation2d calculateHoodAngleFOTM() {
+    public Angle calculateHoodAngleFOTM() {
         // TODO: don't forget to change this back to the solution!!
         // return ferrySol.targetHoodAngle();
         // return Rotation2d.fromDegrees(40);
         return HoodSettings.Angles.FERRY_ANGLE;
     }
 
-    public Rotation2d calculateTurretAngleFOTM() {
+    public Angle calculateTurretAngleFOTM() {
         return ferrySol.targetTurretAngle();
     }
 

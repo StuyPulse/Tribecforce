@@ -5,16 +5,19 @@
 /***************************************************************/
 package com.stuypulse.robot.util.superstructure;
 
+import static org.wpilib.units.Units.Radians;
+
 import java.util.function.Supplier;
 
 import com.stuypulse.robot.constants.FieldConstants;
 import com.stuypulse.robot.subsystems.superstructure.SuperstructureSettings.*;
 import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants;
+
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.interpolation.InterpolatingDoubleTreeMap;
-import org.wpilib.telemetry.Telemetry;
+import org.wpilib.units.measure.Angle;
 import org.wpilib.util.option.Option;
 import org.wpilib.util.option.Some;
 
@@ -60,13 +63,13 @@ public class InterpolationCalculator {
     }
 
     public record InterpolatedShotInfo(
-        Rotation2d targetHoodAngle,
+        Angle targetHoodAngle,
         double targetRPM,
         double flightTimeSeconds) {
     }
 
     public record InterpolatedFerryInfo(
-        Rotation2d targetHoodAngle,
+        Angle targetHoodAngle,
         double targetRPM,
         double flightTimeSeconds) {   
     }
@@ -85,7 +88,7 @@ public class InterpolationCalculator {
         return info.targetRPM();
     }
 
-    public Rotation2d getInterpolatedShotAngle() {
+    public Angle getInterpolatedShotAngle() {
        if (cachedInterpolatedShotInfo instanceof Some(InterpolatedShotInfo info)) {
             return info.targetHoodAngle();
         }
@@ -103,7 +106,7 @@ public class InterpolationCalculator {
         return info.targetRPM();
     }
 
-    public Rotation2d getInterpolatedFerryAngle() {
+    public Angle getInterpolatedFerryAngle() {
         if (cachedInterpolatedFerryInfo instanceof Some(InterpolatedFerryInfo info)) {
             return info.targetHoodAngle();
         }
@@ -122,7 +125,7 @@ public class InterpolationCalculator {
 
         double distanceMeters = currentPose.getDistance(hubPose);
 
-        Rotation2d targetAngle = Rotation2d.fromRadians(distanceAngleInterpolator.get(distanceMeters));
+        Angle targetAngle = Radians.of(distanceAngleInterpolator.get(distanceMeters));
         double targetRPM = distanceRPMInterpolator.get(distanceMeters);
         double flightTime = distanceTOFInterpolator.get(distanceMeters);
 
@@ -135,7 +138,7 @@ public class InterpolationCalculator {
     
     public InterpolatedFerryInfo interpolateFerryingInfo() {
         Pose2d turretPose = turretPoseSupplier.get();
-        Pose2d ferryPose = FieldConstants.getFerryZonePose(turretPose.getTranslation());
+        Pose2d ferryPose = FieldConstants.getFerryZonePose(turretPose);
 
         return interpolateFerryingInfo(
             turretPose,
@@ -149,13 +152,13 @@ public class InterpolationCalculator {
 
         double distanceMeters = currentPose.getDistance(ferryPose);
 
-        Rotation2d targetAngle = HoodConstants.HoodSettings.Angles.FERRY_ANGLE;
+        Angle targetAngle = HoodConstants.HoodSettings.Angles.FERRY_ANGLE;
         double targetRPM = ferryingDistanceRPMInterpolator.get(distanceMeters);
         double flightTime = ferryingDistanceTOFInterpolator.get(distanceMeters);
         
-        Telemetry.log("Superstructure/Interpolated Ferry Target Angle", targetAngle.getDegrees());
-        Telemetry.log("Superstructure/Interpolated Ferry RPM", targetRPM);
-        Telemetry.log("Superstructure/Interpolated Ferry TOF", flightTime);
+        Logger.recordOutput("Superstructure/Interpolated Ferry Target Angle", targetAngle);
+        Logger.recordOutput("Superstructure/Interpolated Ferry RPM", targetRPM);
+        Logger.recordOutput("Superstructure/Interpolated Ferry TOF", flightTime);
 
         return new InterpolatedFerryInfo(
             targetAngle, 
