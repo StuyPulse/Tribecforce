@@ -22,7 +22,7 @@ public class SpindexerIOBase implements SpindexerIO {
         this.leaderMotor = leaderMotor;
         this.followerMotor = followerMotor;
 
-        this.controller = new DutyCycleOut(0);
+        this.controller = new DutyCycleOut(0).withEnableFOC(true);
         this.followerController =
                 new Follower(SpindexerDeviceIds.MOTOR_LEAD, MotorAlignmentValue.Aligned);
 
