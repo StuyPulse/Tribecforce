@@ -25,7 +25,7 @@ public class Handoff extends PeriodicSubsystem {
     private final HandoffIOInputsAutoLogged inputs;
     private final HandoffIOOutputs outputs;
 
-    @AutoLogOutput(key = "States/handoff")
+    @AutoLogOutput(key = "States/Handoff")
     private HandoffState state;
 
     private final Debouncer handoffStallingDebouncer;
@@ -35,7 +35,7 @@ public class Handoff extends PeriodicSubsystem {
         this.inputs = new HandoffIOInputsAutoLogged();
         this.outputs = new HandoffIOOutputs();
 
-        setState(HandoffState.STOP);
+        this.state = HandoffState.STOP;
 
         this.handoffStallingDebouncer =
                 new Debouncer(
@@ -73,14 +73,6 @@ public class Handoff extends PeriodicSubsystem {
         io.applyOutputs(outputs);
     }
 
-    public void setState(HandoffState state) {
-        this.state = state;
-    }
-
-    public HandoffState getState() {
-        return state;
-    }
-
     private void runHandoffDutyCycle(double dutyCycle) {
         outputs.handoffMode = HandoffIOOutputMode.DUTY_CYCLE;
         outputs.handoffDutyCycle = dutyCycle;
@@ -96,24 +88,7 @@ public class Handoff extends PeriodicSubsystem {
                         > HandoffSettings.HANDOFF_STALL_CURRENT_AMPS.get());
     }
 
-    public Command runHandoffFoward() {
-        return run(coroutine -> {
-                    setState(HandoffState.FOWARD);
-                })
-                .named("Handoff Foward");
-    }
-
-    public Command runHandoffReverse() {
-        return run(coroutine -> {
-                    setState(HandoffState.REVERSE);
-                })
-                .named("Handoff Reverse");
-    }
-
-    public Command stopHandoffCommand() {
-        return run(coroutine -> {
-                    setState(HandoffState.STOP);
-                })
-                .named("Handoff Stop");
+    public Command commandHandoffState(HandoffState state) {
+        return run(coroutine -> this.state = state).named(getName() + "Set" + state + "State");
     }
 }

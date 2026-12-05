@@ -9,7 +9,6 @@ import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.Follower;
-
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 public abstract class HandoffIOBase implements HandoffIO {
@@ -30,8 +29,6 @@ public abstract class HandoffIOBase implements HandoffIO {
         follower = new Follower(handoffMotorLeader.getDeviceID(), MotorAlignmentValue.Opposed);
 
         handoffMotorFollower.setControl(follower);
-
-      
     }
 
     @Override
