@@ -1,19 +1,24 @@
+/************************ PROJECT ZIXI ************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
+/* This work is licensed under the terms of the MIT license.  */
+/**************************************************************/
 package com.stuypulse.robot.subsystems.intake;
-
-import com.stuypulse.robot.util.talonfx.logged.TalonFXInputs;
-
-import org.littletonrobotics.junction.AutoLog;
-import org.littletonrobotics.junction.AutoLogOutput;
-import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.Current;
-import org.wpilib.units.measure.Voltage;
 
 import static org.wpilib.units.Units.Amps;
 import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.Volts;
 
+import com.stuypulse.robot.util.talonfx.logged.TalonFXInputs;
+
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Voltage;
+
+import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.AutoLogOutput;
+
 public interface IntakeIO {
-    @AutoLog 
+    @AutoLog
     class IntakeIOInputs {
         TalonFXInputs pivotInputs = new TalonFXInputs();
         TalonFXInputs leftMotorInputs = new TalonFXInputs();
@@ -40,7 +45,7 @@ public interface IntakeIO {
         RollerIOOutputMode rollerMode = RollerIOOutputMode.DUTY_CYCLE;
 
         @AutoLogOutput(key = "Intake/Pivot Target Position")
-        Angle pivotTargetPosition = Degrees.zero(); 
+        Angle pivotTargetPosition = Degrees.zero();
 
         @AutoLogOutput(key = "Intake/Pivot Target Voltage")
         Voltage pivotTargetVoltage = Volts.zero();
@@ -56,5 +61,5 @@ public interface IntakeIO {
 
     default void applyOutputs(IntakeIOOutputs outputs) {}
 
-    default void seedPivot(Angle position) {};
-} 
+    default void seedPivot(Angle position) {}
+}

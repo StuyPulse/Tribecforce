@@ -1,4 +1,11 @@
+/************************ PROJECT ZIXI ************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
+/* This work is licensed under the terms of the MIT license.  */
+/**************************************************************/
 package com.stuypulse.robot.subsystems.intake;
+
+import com.stuypulse.robot.subsystems.intake.IntakeConstants.IntakeDeviceConfigs;
+import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.Follower;
@@ -6,12 +13,11 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
-import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 public abstract class IntakeIOBase implements IntakeIO {
     private final LoggedTalonFX pivotMotor;
-    private final LoggedTalonFX leftRollerMotor;
-    private final LoggedTalonFX rightRollerMotor;
+    private final LoggedTalonFX rollerLeader;
+    private final LoggedTalonFX rollerFollower;
 
     private final PositionVoltage pivotPositionController;
     private final TorqueCurrentFOC pivotTorqueCurrentController;
@@ -19,41 +25,54 @@ public abstract class IntakeIOBase implements IntakeIO {
     private final VoltageOut pivotVoltageController;
     private final DutyCycleOut rollerController;
 
-    protected IntakeIOBase(LoggedTalonFX pivotMotor, LoggedTalonFX leftRollerMotor, LoggedTalonFX rightRollerMotor) {
+    protected IntakeIOBase(
+            LoggedTalonFX pivotMotor, LoggedTalonFX rollerLeader, LoggedTalonFX rollerFollower) {
         this.pivotMotor = pivotMotor;
-        this.leftRollerMotor = leftRollerMotor;
-        this.rightRollerMotor = rightRollerMotor;
+        this.rollerLeader = rollerLeader;
+        this.rollerFollower = rollerFollower;
 
-        pivotPositionController = new PositionVoltage(0);
+        IntakeDeviceConfigs.PIVOT.configure(pivotMotor);
+        IntakeDeviceConfigs.ROLLERS.configure(rollerLeader);
+        IntakeDeviceConfigs.ROLLERS.configure(rollerFollower);
+
+        pivotPositionController = new PositionVoltage(0).withEnableFOC(true);
         pivotTorqueCurrentController = new TorqueCurrentFOC(0);
-        follower = new Follower(leftRollerMotor.getDeviceID(), MotorAlignmentValue.Opposed);
-        pivotVoltageController = new VoltageOut(0);
-        rollerController = new DutyCycleOut(0);
+        follower = new Follower(rollerLeader.getDeviceID(), MotorAlignmentValue.Opposed);
+        pivotVoltageController = new VoltageOut(0).withEnableFOC(true);
+        rollerController = new DutyCycleOut(0).withEnableFOC(true);
 
-        this.rightRollerMotor.setControl(follower);
-    } 
+        this.rollerFollower.setControl(follower);
+    }
 
     public void updateInputs(IntakeIOInputs inputs) {
         pivotMotor.updateInputs(inputs.pivotInputs);
-        leftRollerMotor.updateInputs(inputs.leftMotorInputs);
-        rightRollerMotor.updateInputs(inputs.rightMotorInputs);
+        rollerLeader.updateInputs(inputs.leftMotorInputs);
+        rollerFollower.updateInputs(inputs.rightMotorInputs);
     }
 
     public void applyOutputs(IntakeIOOutputs outputs) {
         switch (outputs.pivotMode) {
-            case POSITION -> pivotMotor.setControl(pivotPositionController.withPosition(outputs.pivotTargetPosition));
+            case POSITION ->
+                    pivotMotor.setControl(
+                            pivotPositionController.withPosition(outputs.pivotTargetPosition));
 
-            case VOLTAGE -> pivotMotor.setControl(pivotVoltageController.withOutput(outputs.pivotTargetVoltage)); 
+            case VOLTAGE ->
+                    pivotMotor.setControl(
+                            pivotVoltageController.withOutput(outputs.pivotTargetVoltage));
 
-            case TORQUE_CURRENT -> pivotMotor.setControl(pivotTorqueCurrentController.withOutput(outputs.pivotTargetCurrent));
+            case TORQUE_CURRENT ->
+                    pivotMotor.setControl(
+                            pivotTorqueCurrentController.withOutput(outputs.pivotTargetCurrent));
 
             case STOP -> pivotMotor.stopMotor();
         }
 
         switch (outputs.rollerMode) {
-            case DUTY_CYCLE -> leftRollerMotor.setControl(rollerController.withOutput(outputs.rollerTargetDutyCycle));
+            case DUTY_CYCLE ->
+                    rollerLeader.setControl(
+                            rollerController.withOutput(outputs.rollerTargetDutyCycle));
 
-            case STOP -> leftRollerMotor.stopMotor();
+            case STOP -> rollerLeader.stopMotor();
         }
     }
 }
