@@ -90,6 +90,7 @@ public class Vision extends PeriodicSubsystem {
 
     /**
      * Returns whether a camera is connected and healthy.
+     *
      * @param camera The camera to check
      * @return true, if connected; false otherwise
      */

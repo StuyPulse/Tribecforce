@@ -1,32 +1,36 @@
-/************************ PROJECT TRIBECBOT *************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
-/* Use of this source code is governed by an MIT-style license */
-/* that can be found in the repository LICENSE file.           */
-/***************************************************************/
+/************************ PROJECT ZIXI ************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
+/* This work is licensed under the terms of the MIT license.  */
+/**************************************************************/
 package com.stuypulse.robot.subsystems.leds;
-
-import com.ctre.phoenix6.controls.SolidColor;
-import com.ctre.phoenix6.signals.RGBWColor;
 
 import static org.wpilib.units.Units.Feet;
 
-import org.wpilib.math.util.Units;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.util.Color;
 
+import com.ctre.phoenix6.configs.CANdleConfiguration;
+import com.ctre.phoenix6.configs.CANdleFeaturesConfigs;
+import com.ctre.phoenix6.configs.LEDConfigs;
+import com.ctre.phoenix6.controls.SolidColor;
+import com.ctre.phoenix6.signals.LossOfSignalBehaviorValue;
+import com.ctre.phoenix6.signals.RGBWColor;
+import com.ctre.phoenix6.signals.StatusLedWhenActiveValue;
+import com.ctre.phoenix6.signals.StripTypeValue;
+
 public interface LEDConstants {
-    public interface LEDSettings {
+    interface LEDSettings {
         int STRIP_START = 8; // CANdle already
         int LED_LENGTH = STRIP_START + 21; // has 8 LEDs
 
         SolidColor solidColorRequest =
                 new SolidColor(0, LED_LENGTH - 1).withColor(new RGBWColor(Color.RED));
 
-        public static RGBWColor rgbwConverter(Color color) {
+        static RGBWColor rgbwConverter(Color color) {
             return new RGBWColor(color);
         }
 
-        public interface StateColors {
+        interface StateColors {
             RGBWColor PASSING_TRENCH = rgbwConverter(Color.RED);
             RGBWColor IS_BEHIND_HUB = rgbwConverter(Color.RED);
 
@@ -93,7 +97,21 @@ public interface LEDConstants {
         Distance APRIL_TAG_DISTANCE_THRESHOLD = Feet.of(2);
     }
 
-    public interface LEDDeviceIds {
+    interface LEDDeviceConfigs {
+        CANdleConfiguration CANDLE_CONFIG =
+                new CANdleConfiguration()
+                        .withLED(
+                                new LEDConfigs()
+                                        .withBrightnessScalar(1.0)
+                                        .withStripType(StripTypeValue.GRB)
+                                        .withLossOfSignalBehavior(
+                                                LossOfSignalBehaviorValue.KeepRunning))
+                        .withCANdleFeatures(
+                                new CANdleFeaturesConfigs()
+                                        .withStatusLedWhenActive(StatusLedWhenActiveValue.Enabled));
+    }
+
+    interface LEDDeviceIds {
         int LED_PORT = 1;
         int CANDLE_PORT = 61;
     }

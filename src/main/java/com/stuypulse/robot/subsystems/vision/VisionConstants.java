@@ -4,9 +4,9 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.vision;
 
+import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.Inches;
 import static org.wpilib.units.Units.Seconds;
-import static org.wpilib.units.Units.Degrees;
 
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Transform3d;
@@ -17,7 +17,8 @@ import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
 public interface VisionConstants {
     public interface VisionSettings {
-        LoggedNetworkBoolean HDR_ENABLED = new LoggedNetworkBoolean("/Tuning/Vision/HDR Enabled", false);
+        LoggedNetworkBoolean HDR_ENABLED =
+                new LoggedNetworkBoolean("/Tuning/Vision/HDR Enabled", false);
 
         Time HDR_SWITCHING_INTERVAL = Seconds.of(0.5);
 
@@ -34,17 +35,16 @@ public interface VisionConstants {
 
         // Multipliers to apply for MegaTag 2 observations
         double LINEAR_STD_DEV_MEGATAG_2_FACTOR = 0.5; // More stable than full 3D solve
-        double ANGULAR_STD_DEV_MEGATAG_2_FACTOR = Double.POSITIVE_INFINITY; // No rotation data available
+        double ANGULAR_STD_DEV_MEGATAG_2_FACTOR =
+                Double.POSITIVE_INFINITY; // No rotation data available
 
         double BUZZ_DEBOUNCE = 0.25;
     }
 
     /**
-     * Represents a camera from its physical position and identified by name, which
-     * must be unique.
+     * Represents a camera from its physical position and identified by name, which must be unique.
      *
-     * <p>
-     * An constant of this enum looks like this <code>
+     * <p>An constant of this enum looks like this <code>
      * NAME("detailed name", {@link Transform3d#Transform3d(double, double, double, Rotation3d) new Transform3d(x, y, z, rotation)}, 1.0, CameraType.LIMELIGHT);
      * </code>
      */
@@ -52,9 +52,10 @@ public interface VisionConstants {
         RIGHT(
                 "limelight-right",
                 new Transform3d(
-                        Inches.of(-9.149), Inches.of(15.080), Inches.of(8.088),
-                        new Rotation3d(
-                                Degrees.of(180), Degrees.of(28.0), Degrees.of(-80.203885))),
+                        Inches.of(-9.149),
+                        Inches.of(15.080),
+                        Inches.of(8.088),
+                        new Rotation3d(Degrees.of(180), Degrees.of(28.0), Degrees.of(-80.203885))),
                 1.0,
                 CameraType.LIMELIGHT),
         LEFT(
@@ -63,22 +64,18 @@ public interface VisionConstants {
                         Inches.of(-2.490),
                         Inches.of(-14.8620),
                         Inches.of(5.676),
-                        new Rotation3d(
-                                Degrees.of(0),
-                                Degrees.of(14.955812),
-                                Degrees.of(71.5))),
-                1.0, CameraType.LIMELIGHT),
+                        new Rotation3d(Degrees.of(0), Degrees.of(14.955812), Degrees.of(71.5))),
+                1.0,
+                CameraType.LIMELIGHT),
         BACK(
                 "limelight-back",
                 new Transform3d(
                         Inches.of(-10.676),
                         Inches.of(-12.969),
                         Inches.of(8.753),
-                        new Rotation3d(
-                                Degrees.of(0),
-                                Degrees.of(27.875),
-                                Degrees.of(185.155825))),
-                1.0, CameraType.LIMELIGHT);
+                        new Rotation3d(Degrees.of(0), Degrees.of(27.875), Degrees.of(185.155825))),
+                1.0,
+                CameraType.LIMELIGHT);
 
         private final String name;
         private final Transform3d robotToCamera;
@@ -88,13 +85,10 @@ public interface VisionConstants {
         /**
          * Internal constructor to setup a camera.
          *
-         * @param name          name of the camera, can be more detailed than its simple
-         *                      enum constant's name
-         * @param robotToCamera transformation from the robot origin to the camera's
-         *                      position
-         * @param stdDevFactor  scalar factor to multiply the camera's standard
-         *                      deviations by
-         * @param type          the vision software backend used by the camera
+         * @param name name of the camera, can be more detailed than its simple enum constant's name
+         * @param robotToCamera transformation from the robot origin to the camera's position
+         * @param stdDevFactor scalar factor to multiply the camera's standard deviations by
+         * @param type the vision software backend used by the camera
          */
         private Camera(
                 String name, Transform3d robotToCamera, double stdDevFactor, CameraType type) {

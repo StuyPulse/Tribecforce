@@ -1,22 +1,24 @@
+/************************ PROJECT ZIXI ************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
+/* This work is licensed under the terms of the MIT license.  */
+/**************************************************************/
 package com.stuypulse.robot.subsystems.leds;
 
-import java.util.function.Function;
-
-import org.littletonrobotics.junction.AutoLogOutput;
-import org.littletonrobotics.junction.Logger;
-import org.wpilib.command3.Command;
-import org.wpilib.util.Color;
-
-import com.stuypulse.robot.subsystems.leds.LEDIO.LEDIOInputs;
+import com.stuypulse.robot.constants.GlobalSettings;
+import com.stuypulse.robot.subsystems.leds.LEDConstants.LEDSettings;
 import com.stuypulse.robot.subsystems.leds.LEDIO.LEDIOOutputs;
 import com.stuypulse.robot.subsystems.leds.LEDIO.LEDPattern;
 import com.stuypulse.robot.subsystems.vision.VisionConstants.Camera;
 import com.stuypulse.robot.util.PeriodicSubsystem;
-import com.ctre.phoenix6.signals.RGBWColor;
-import com.stuypulse.robot.constants.GlobalSettings;
-import com.stuypulse.robot.subsystems.leds.LEDConstants.LEDSettings;
 
-import com.ctre.phoenix6.controls.TwinkleOffAnimation;
+import org.wpilib.command3.Command;
+import org.wpilib.util.Color;
+
+import com.ctre.phoenix6.signals.RGBWColor;
+
+import java.util.function.Function;
+import org.littletonrobotics.junction.AutoLogOutput;
+import org.littletonrobotics.junction.Logger;
 
 public class LED extends PeriodicSubsystem {
     private LEDIO io;
@@ -121,7 +123,8 @@ public class LED extends PeriodicSubsystem {
 
         for (LEDPattern pattern : outputs.patterns) {
             RGBWColor color = pattern.color();
-            Logger.recordOutput("LED/Pattern/" + pattern.start() + "-" + pattern.end(),
+            Logger.recordOutput(
+                    "LED/Pattern/" + pattern.start() + "-" + pattern.end(),
                     new Color(color.Red, color.Green, color.Blue));
         }
     }
