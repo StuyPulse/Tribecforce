@@ -89,15 +89,7 @@ public class Spindexer extends PeriodicSubsystem {
         io.applyOutputs(outputs);
     }
 
-    public Command stop() {
-        return run(c -> setState(SpindexerState.STOP)).named("Stop Spindexer");
-    }
-
-    public Command runForward() {
-        return run(c -> setState(SpindexerState.FORWARD)).named("Run Spindexer Forward");
-    }
-
-    public Command runReverse() {
-        return run(c -> setState(SpindexerState.REVERSE)).named("Run Spindexer Reverse");
+    public Command commandSpindexerState(SpindexerState state) {
+        return run(c -> setState(state)).named("Set " + getName() + " state to " + state);
     }
 }
