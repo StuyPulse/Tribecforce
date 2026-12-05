@@ -9,19 +9,19 @@ import static org.wpilib.units.Units.Seconds;
 import org.wpilib.system.Timer;
 import org.wpilib.units.measure.Time;
 
-public class DualDebouncer {
+public class AsymmetricDebouncer {
     private final double riseTime;
     private final double fallTime;
     private final Timer timer = new Timer();
     private boolean baseline = false;
 
-    public DualDebouncer(double riseSeconds, double fallSeconds) {
+    public AsymmetricDebouncer(double riseSeconds, double fallSeconds) {
         riseTime = riseSeconds;
         fallTime = fallSeconds;
         timer.start();
     }
 
-    public DualDebouncer(Time riseTime, Time fallTime) {
+    public AsymmetricDebouncer(Time riseTime, Time fallTime) {
         this(riseTime.in(Seconds), fallTime.in(Seconds));
     }
 

@@ -12,7 +12,7 @@ import com.stuypulse.robot.subsystems.intake.IntakeConstants.IntakeSettings;
 import com.stuypulse.robot.subsystems.intake.IntakeIO.IntakeIOOutputs;
 import com.stuypulse.robot.subsystems.intake.IntakeIO.PivotIOOutputMode;
 import com.stuypulse.robot.subsystems.intake.IntakeIO.RollerIOOutputMode;
-import com.stuypulse.robot.util.DualDebouncer;
+import com.stuypulse.robot.util.AsymmetricDebouncer;
 import com.stuypulse.robot.util.PeriodicSubsystem;
 
 import org.wpilib.command3.Command;
@@ -30,7 +30,7 @@ public class Intake extends PeriodicSubsystem {
     private final IntakeIOInputsAutoLogged inputs;
     private final IntakeIOOutputs outputs;
 
-    private final DualDebouncer pivotPositionDebouncer;
+    private final AsymmetricDebouncer pivotPositionDebouncer;
     private final Debouncer pivotStallingDebouncer;
 
     @AutoLogOutput private PivotState pivotState;
@@ -54,7 +54,7 @@ public class Intake extends PeriodicSubsystem {
         inputs = new IntakeIOInputsAutoLogged();
         outputs = new IntakeIOOutputs();
 
-        pivotPositionDebouncer = new DualDebouncer(0.5, 0.1);
+        pivotPositionDebouncer = new AsymmetricDebouncer(0.5, 0.1);
         pivotStallingDebouncer = new Debouncer(1, DebounceType.BOTH);
 
         pivotState = PivotState.STOW;
