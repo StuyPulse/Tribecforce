@@ -11,25 +11,25 @@ import org.littletonrobotics.junction.AutoLogOutput;
 
 public interface HandoffIO {
     @AutoLog
-    public static class HandoffIOInputs {
-        public TalonFXInputs handoffMotorLeaderInputs = new TalonFXInputs();
-        public TalonFXInputs handoffMotorFollowerInputs = new TalonFXInputs();
+    class HandoffIOInputs {
+        TalonFXInputs handoffMotorLeaderInputs = new TalonFXInputs();
+        TalonFXInputs handoffMotorFollowerInputs = new TalonFXInputs();
     }
 
-    public enum HandoffIOOutputMode {
+    enum HandoffIOOutputMode {
         DUTY_CYCLE,
         STOP
     }
 
-    public static class HandoffIOOutputs {
+    class HandoffIOOutputs {
         @AutoLogOutput(key = "Handoff/Output Mode")
-        public HandoffIOOutputMode handoffMode = HandoffIOOutputMode.DUTY_CYCLE;
+        HandoffIOOutputMode handoffMode = HandoffIOOutputMode.DUTY_CYCLE;
 
         @AutoLogOutput(key = "Handoff/Target Duty Cycle")
-        public double handoffDutyCycle = 0.0;
+        double handoffDutyCycle = 0.0;
     }
 
-    public default void updateInputs(HandoffIOInputs inputs) {}
+    default void updateInputs(HandoffIOInputs inputs) {}
 
-    public default void applyOutputs(HandoffIOOutputs outputs) {}
+    default void applyOutputs(HandoffIOOutputs outputs) {}
 }
