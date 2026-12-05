@@ -53,6 +53,8 @@ public class Handoff extends PeriodicSubsystem {
         io.updateInputs(inputs);
         Logger.processInputs("Handoff", inputs);
 
+        Logger.recordOutput("Handoff/State", state);
+
         if (!GlobalSettings.EnabledSubsystems.HANDOFF.get()) {
             stopHandoff();
 
