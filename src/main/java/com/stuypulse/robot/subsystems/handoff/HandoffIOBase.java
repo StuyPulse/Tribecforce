@@ -36,15 +36,9 @@ public abstract class HandoffIOBase implements HandoffIO {
     @Override
     public void applyOutputs(HandoffIOOutputs outputs) {
         switch (outputs.handoffMode) {
-            case DUTY_CYCLE -> {
-                handoffMotorLeader.setControl(controller.withOutput(outputs.handoffDutyCycle));
-            }
+            case DUTY_CYCLE -> handoffMotorLeader.setControl(controller.withOutput(outputs.handoffDutyCycle));
 
-            case STOP -> {
-                handoffMotorLeader.stopMotor();
-                handoffMotorFollower.stopMotor();
-                handoffMotorFollower.setControl(follower);
-            }
+            case STOP -> handoffMotorLeader.stopMotor();
         }
     }
 }
