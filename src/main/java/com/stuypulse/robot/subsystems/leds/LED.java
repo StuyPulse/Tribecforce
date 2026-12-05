@@ -1,0 +1,132 @@
+package com.stuypulse.robot.subsystems.leds;
+
+import java.util.function.Function;
+
+import org.littletonrobotics.junction.AutoLogOutput;
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.command3.Command;
+import org.wpilib.util.Color;
+
+import com.stuypulse.robot.subsystems.leds.LEDIO.LEDIOInputs;
+import com.stuypulse.robot.subsystems.leds.LEDIO.LEDIOOutputs;
+import com.stuypulse.robot.subsystems.leds.LEDIO.LEDPattern;
+import com.stuypulse.robot.subsystems.vision.VisionConstants.Camera;
+import com.stuypulse.robot.util.PeriodicSubsystem;
+import com.ctre.phoenix6.signals.RGBWColor;
+import com.stuypulse.robot.constants.GlobalSettings;
+import com.stuypulse.robot.subsystems.leds.LEDConstants.LEDSettings;
+
+import com.ctre.phoenix6.controls.TwinkleOffAnimation;
+
+public class LED extends PeriodicSubsystem {
+    private LEDIO io;
+    private LEDIOInputsAutoLogged inputs;
+    private LEDIOOutputs outputs;
+
+    private final Function<Camera, Boolean> isCameraDead;
+
+    @AutoLogOutput(key = "States/LED")
+    private LEDState state;
+
+    public enum LEDState {
+        PASSING_TRENCH(LEDSettings.StateColors.PASSING_TRENCH),
+        IS_BEHIND_HUB(LEDSettings.StateColors.IS_BEHIND_HUB),
+        TURRET_WRAPPING(LEDSettings.StateColors.TURRET_WRAPPING),
+        SHOOT_IN_PLACE(LEDSettings.StateColors.SHOOT_IN_PLACE),
+        SOTM_ON(LEDSettings.StateColors.SOTM_ON),
+        FOTM_ON(LEDSettings.StateColors.FOTM_ON),
+        LEFT_CORNER(LEDSettings.StateColors.LEFT_CORNER),
+        RIGHT_CORNER(LEDSettings.StateColors.RIGHT_CORNER),
+        KB_DISTANCE(LEDSettings.StateColors.KB_DISTANCE),
+        STOP_ROLLERS(LEDSettings.StateColors.STOP_ROLLERS),
+        ROLLERS_REVERSE(LEDSettings.StateColors.ROLLERS_REVERSE),
+        RESET_HEADING(LEDSettings.StateColors.RESET_HEADING),
+        X_WHEELS(LEDSettings.StateColors.X_WHEELS),
+        INTAKE_STOW(LEDSettings.StateColors.INTAKE_STOW),
+        INTAKE_DEPLOYED(LEDSettings.StateColors.INTAKE_DEPLOYED),
+        DISABLED_ALIGNED(LEDSettings.StateColors.DISABLED_ALIGNED),
+        DISABLED(LEDSettings.StateColors.DISABLED),
+        AUTON_COLOR_ONE(LEDSettings.StateColors.AUTON_ONE),
+        AUTON_COLOR_TWO(LEDSettings.StateColors.AUTON_TWO);
+
+        private final RGBWColor color;
+
+        LEDState(RGBWColor color) {
+            this.color = color;
+        }
+
+        public RGBWColor getColor() {
+            return color;
+        }
+    }
+
+    public LED(LEDIO io, Function<Camera, Boolean> isCameraDead) {
+        this.io = io;
+        this.inputs = new LEDIOInputsAutoLogged();
+        this.outputs = new LEDIOOutputs();
+
+        this.isCameraDead = isCameraDead;
+
+        setState(LEDState.DISABLED);
+    }
+
+    private void setState(LEDState state) {
+        this.state = state;
+    }
+
+    public LEDState getState() {
+        return state;
+    }
+
+    @Override
+    public void periodic() {
+        io.updateInputs(inputs);
+        Logger.processInputs("LED", inputs);
+    }
+
+    @Override
+    public void periodicAfterScheduler() {
+        if (!GlobalSettings.EnabledSubsystems.LED.get()) {
+            setState(LEDState.DISABLED);
+        }
+
+        outputs.patterns.clear();
+        outputs.patterns.add(
+                new LEDPattern(LEDSettings.STRIP_START, LEDSettings.LED_LENGTH, state.getColor()));
+
+        // add limelight dead strips
+        if (isCameraDead.apply(Camera.LEFT)) {
+            outputs.patterns.add(
+                    new LEDPattern(
+                            LEDSettings.LEFT_DEAD_START,
+                            LEDSettings.LEFT_DEAD_END,
+                            LEDSettings.StateColors.LLDEAD));
+        }
+        if (isCameraDead.apply(Camera.RIGHT)) {
+            outputs.patterns.add(
+                    new LEDPattern(
+                            LEDSettings.RIGHT_DEAD_START,
+                            LEDSettings.RIGHT_DEAD_END,
+                            LEDSettings.StateColors.LLDEAD));
+        }
+        if (isCameraDead.apply(Camera.BACK)) {
+            outputs.patterns.add(
+                    new LEDPattern(
+                            LEDSettings.BACK_DEAD_START,
+                            LEDSettings.BACK_DEAD_END,
+                            LEDSettings.StateColors.LLDEAD));
+        }
+
+        io.applyOutputs(outputs);
+
+        for (LEDPattern pattern : outputs.patterns) {
+            RGBWColor color = pattern.color();
+            Logger.recordOutput("LED/Pattern/" + pattern.start() + "-" + pattern.end(),
+                    new Color(color.Red, color.Green, color.Blue));
+        }
+    }
+
+    public Command setLEDState(LEDState state) {
+        return run(c -> setState(state)).named("Set LED State");
+    }
+}

@@ -12,6 +12,10 @@ import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.generated.BuildConstants;
 import com.stuypulse.robot.opmodes.AutonOpMode;
 import com.stuypulse.robot.opmodes.sysid.SwerveDriveSysId;
+import com.stuypulse.robot.subsystems.leds.LED;
+import com.stuypulse.robot.subsystems.leds.LEDIO;
+import com.stuypulse.robot.subsystems.leds.LEDIOReal;
+import com.stuypulse.robot.subsystems.leds.LEDIOSim;
 import com.stuypulse.robot.subsystems.swerve.GyroIO;
 import com.stuypulse.robot.subsystems.swerve.GyroIOPigeon2;
 import com.stuypulse.robot.subsystems.swerve.ModuleIO;
@@ -85,6 +89,7 @@ public class Robot extends LoggedOpModeRobot {
             new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic controller
     public final Swerve swerve;
     public final Vision vision;
+    public final LED leds;
     public final Scheduler defaultScheduler;
 
     public Robot() {
@@ -110,6 +115,8 @@ public class Robot extends LoggedOpModeRobot {
                                     : new VisionIOPhoton(
                                             camera.getName(), camera.getRobotToCamera()));
                 }
+                vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
+                leds = new LED(new LEDIOReal(), vision::isCameraDead);
             }
 
             case SIM -> {
@@ -126,6 +133,8 @@ public class Robot extends LoggedOpModeRobot {
                             new VisionIOPhotonSim(
                                     camera.getName(), camera.getRobotToCamera(), swerve::getPose));
                 }
+                vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
+                leds = new LED(new LEDIOSim(), vision::isCameraDead);
             }
 
             default -> {
@@ -139,9 +148,10 @@ public class Robot extends LoggedOpModeRobot {
                 for (Camera camera : Camera.values()) {
                     visionIOMap.put(camera, new VisionIO() {});
                 }
+                vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
+                leds = new LED(new LEDIO() {}, vision::isCameraDead);
             }
         }
-        vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
 
         configureDefaultCommands();
         configureButtonBindings();
