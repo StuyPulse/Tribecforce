@@ -4,7 +4,6 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.handoff;
 
-import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffMotorConfigs;
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 import com.ctre.phoenix6.controls.DutyCycleOut;
@@ -22,9 +21,6 @@ public abstract class HandoffIOBase implements HandoffIO {
         this.handoffMotorLeader = handoffMotorLeader;
         this.handoffMotorFollower = handoffMotorFollower;
 
-        HandoffMotorConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffMotorLeader);
-        HandoffMotorConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffMotorFollower);
-
         controller = new DutyCycleOut(0).withEnableFOC(true);
         follower = new Follower(handoffMotorLeader.getDeviceID(), MotorAlignmentValue.Opposed);
 
@@ -40,15 +36,10 @@ public abstract class HandoffIOBase implements HandoffIO {
     @Override
     public void applyOutputs(HandoffIOOutputs outputs) {
         switch (outputs.handoffMode) {
-            case DUTY_CYCLE -> {
-                handoffMotorLeader.setControl(controller.withOutput(outputs.handoffDutyCycle));
-            }
+            case DUTY_CYCLE ->
+                    handoffMotorLeader.setControl(controller.withOutput(outputs.handoffDutyCycle));
 
-            case STOP -> {
-                handoffMotorLeader.stopMotor();
-                handoffMotorFollower.stopMotor();
-                handoffMotorFollower.setControl(follower);
-            }
+            case STOP -> handoffMotorLeader.stopMotor();
         }
     }
 }
