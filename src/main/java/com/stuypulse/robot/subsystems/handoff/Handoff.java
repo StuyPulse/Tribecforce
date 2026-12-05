@@ -92,6 +92,7 @@ public class Handoff extends PeriodicSubsystem {
     }
 
     public Command commandHandoffState(HandoffState state) {
-        return run(coroutine -> this.state = state).named("Set " + getName() + " state to " + state);
+        return run(coroutine -> this.state = state)
+                .named("Set " + getName() + " state to " + state);
     }
 }

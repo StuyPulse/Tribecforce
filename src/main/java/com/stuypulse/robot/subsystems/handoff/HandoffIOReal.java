@@ -4,8 +4,8 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.handoff;
 
-import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceIds;
 import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceConfigs;
+import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceIds;
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 public class HandoffIOReal extends HandoffIOBase {
