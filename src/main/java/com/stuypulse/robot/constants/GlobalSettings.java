@@ -24,6 +24,8 @@ public interface GlobalSettings {
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Swerve", true);
         LoggedNetworkBoolean VISION =
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Vision", true);
+        LoggedNetworkBoolean TURRET =
+                new LoggedNetworkBoolean("Tuning/Enabled Subsystems/Turret", true);
     }
 
     /** What mode the robot is in when running a simulation. */
