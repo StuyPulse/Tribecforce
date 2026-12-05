@@ -4,27 +4,106 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.superstructure;
 
+import com.stuypulse.robot.constants.FieldConstants;
+import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.superstructure.hood.Hood;
 import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter;
 import com.stuypulse.robot.subsystems.superstructure.turret.Turret;
+import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants;
+import com.stuypulse.robot.subsystems.swerve.Swerve;
+import com.stuypulse.robot.util.PeriodicSubsystem;
+import com.stuypulse.robot.util.superstructure.InterpolationCalculator;
+import com.stuypulse.robot.util.superstructure.SOTMCalculator;
+import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
+
+import static org.wpilib.units.Units.Rotations;
 
 import org.wpilib.command3.Command;
 import org.wpilib.command3.StateMachine;
 import org.wpilib.command3.StateMachine.State;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 
-public class Superstructure {
+public class Superstructure extends PeriodicSubsystem {
     private final Turret turret;
     private final Shooter shooter;
     private final Hood hood;
-    private final StateMachine stateMachine;
+    private final Swerve swerve; // this should not be happening. inject better
 
-    public Superstructure(Turret turret, Shooter shooter, Hood hood) {
+    private final StateMachine stateMachine;
+    private TurretState turretState;
+
+    private final SOTMCalculator sotmCalculator;
+    private final InterpolationCalculator interpolator;
+    private final TurretAngleCalculator turretCalculator;
+
+    public Superstructure(Turret turret, Shooter shooter, Hood hood, Swerve swerve) {
         this.turret = turret;
         this.shooter = shooter;
         this.hood = hood;
+        this.swerve = swerve;
         this.stateMachine = new StateMachine("SuperstructureOrchestrator");
         State idk = stateMachine.addState(Command.noRequirements(coroutine -> {}).named(""));
         stateMachine.setInitialState(idk);
         // TODO: add states
+        this.turretState = TurretState.IDLE;
+
+        this.turretCalculator = new TurretAngleCalculator(this::getTurretPose, swerve::getRotation);
+        this.interpolator = new InterpolationCalculator(this::getTurretPose);
+        this.sotmCalculator = new SOTMCalculator(interpolator, hood::getHoodAngle, turret::getTurretAngle, shooter::getShooterRPM, swerve)
+    }
+
+    private Pose2d getTurretPose() {
+        Pose2d robotPose = swerve.getPose();
+        return new Pose2d(
+                robotPose.getTranslation().plus(TurretConstants.TurretSettings.TURRET_OFFSET.getTranslation().rotateBy(robotPose.getRotation())),
+                robotPose.getRotation().plus(new Rotation2d(turret.getTurretAngle())));
+    }
+
+    public enum TurretState { // ig
+        IDLE("Idle"),
+        ZERO("Zero"),
+        SCORE("Score"),
+        SOTM("SOTM"),
+        FOTM("FOTM"),
+        FERRY("Ferry"),
+        LEFT_CORNER("LeftCorner"),
+        RIGHT_CORNER("RightCorner"),
+        KB("KitBot"), // kitbot shot up against hub
+        TESTING("Testing");
+
+        private String name;
+
+        private TurretState(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+    }
+
+    public Command commandTurretState(TurretState state) {
+        return run(coroutine -> this.turretState = state).named(getName() + "SetTurret" + state + "State");
+    }
+
+    @Override
+    public void periodic() {
+        if (!GlobalSettings.EnabledSubsystems.TURRET.get()) {
+            turret.runTurretStop();
+        }
+        switch (turretState) {
+            case IDLE -> turret.getTurretAngle(); 
+            case ZERO -> Rotations.zero();
+            case SCORE -> turretCalculator.getPointAtTargetAngle(FieldConstants.HUB_CENTER.getTranslation());
+            case SOTM -> SOTMCalculator.calculateTurretAngleSOTM();
+            case FOTM -> SOTMCalculator.calculateTurretAngleFOTM();
+            case FERRY -> getFerryAngle();
+            case LEFT_CORNER -> Settings.Superstructure.Turret.LEFT_CORNER;
+            case RIGHT_CORNER -> Settings.Superstructure.Turret.RIGHT_CORNER;
+            case KB -> Settings.Superstructure.Turret.KB;
+            case TESTING -> driverInputToAngle();
+        };
     }
 }
