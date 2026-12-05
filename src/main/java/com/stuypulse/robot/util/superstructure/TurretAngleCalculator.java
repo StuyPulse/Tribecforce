@@ -4,24 +4,18 @@
 /**************************************************************/
 package com.stuypulse.robot.util.superstructure;
 
-import static org.wpilib.units.Units.Degrees;
-
 import com.stuypulse.robot.Robot;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants;
 
+import static org.wpilib.units.Units.Degrees;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 
 public class TurretAngleCalculator {
-
-    private static final double MAX_ANGLE_DEGREES =
-            TurretConstants.TurretSettings.MAX_THEORETICAL_ROTATION.in(Degrees);
-    private static final double MIN_ANGLE_DEGREES =
-            TurretConstants.TurretSettings.MIN_THEORETICAL_ROTATION.in(Degrees);
-    private static final double RESOLUTION =
-            TurretConstants.TurretSettings.RESOLUTION_OF_ABSOLUTE_ENCODER;
-    private static final int NUM_POINTS =
-            (int) ((MAX_ANGLE_DEGREES - MIN_ANGLE_DEGREES) / RESOLUTION);
+    private static final double MAX_ANGLE_DEGREES = TurretConstants.TurretSettings.MAX_THEORETICAL_ROTATION.in(Degrees);
+    private static final double MIN_ANGLE_DEGREES = TurretConstants.TurretSettings.MIN_THEORETICAL_ROTATION.in(Degrees);
+    private static final double RESOLUTION = TurretConstants.TurretSettings.RESOLUTION_OF_ABSOLUTE_ENCODER;
+    private static final int NUM_POINTS = (int) ((MAX_ANGLE_DEGREES - MIN_ANGLE_DEGREES) / RESOLUTION);
     private static int leastDistanceIndex = 0;
 
     private static final double[] mechanismAngles = new double[NUM_POINTS];
@@ -69,25 +63,8 @@ public class TurretAngleCalculator {
         return leastDistanceIndex;
     }
 
-    public static Rotation2d getPointAtTargetAngle(
-            Translation2d targetTranslation,
-            Translation2d turretTranslation,
-            Rotation2d robotHeading) {
-
-        // Vector2D turret = new Vector2D(turretPose.getTranslation());
-        // Vector2D target = new Vector2D(targetPose.getTranslation());
-
-        // Vector2D turretToTarget = target.sub(turret);
-        // Vector2D zeroVector = new Vector2D(robotPose.getRotation().getCos(),
-        // robotPose.getRotation().getSin());
-
-        // // https://www.youtube.com/watch?v=_VuZZ9_58Wg
-        // double crossProduct = zeroVector.x * turretToTarget.y - zeroVector.y * turretToTarget.x;
-        // double dotProduct = zeroVector.dot(turretToTarget);
-
-        // Rotation2d targetAngle = (Robot.isReal() ?
-        //     Rotation2d.fromRadians(-Math.atan2(crossProduct, dotProduct)) :
-        //     Rotation2d.fromRadians(Math.atan2(crossProduct, dotProduct)));
+    public static Rotation2d getPointAtTargetAngle(Translation2d targetTranslation, Translation2d turretTranslation, Rotation2d robotHeading) {
+        // https://www.youtube.com/watch?v=_VuZZ9_58Wg
 
         double yaw =
                 Math.atan2(
