@@ -33,11 +33,13 @@ public class SpindexerIOBase implements SpindexerIO {
         followerMotor.setControl(followerController);
     }
 
+    @Override
     public void updateInputs(SpindexerIOInputs inputs) {
         leaderMotor.updateInputs(inputs.spindexerLeaderMotor);
         followerMotor.updateInputs(inputs.spindexerFollowerMotor);
     }
 
+    @Override
     public void applyOutputs(SpindexerIOOutputs outputs) {
         switch (outputs.outputMode) {
             case STOP -> leaderMotor.stopMotor();
