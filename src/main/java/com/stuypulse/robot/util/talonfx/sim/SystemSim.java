@@ -6,6 +6,8 @@ package com.stuypulse.robot.util.talonfx.sim;
 
 import static org.wpilib.units.Units.*;
 
+import com.stuypulse.robot.util.robotsimulation.BatterySimulation;
+
 import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.simulation.ElevatorSim;
 import org.wpilib.simulation.FlywheelSim;
@@ -24,7 +26,7 @@ public interface SystemSim<T> {
     /**
      * Sets the input voltage for the simulation.
      *
-     * @param voltage The input voltage to set for the simulation.
+     * @param voltage The input voltage to set for the simulation
      */
     void setInputVoltage(Voltage voltage);
 
@@ -38,16 +40,23 @@ public interface SystemSim<T> {
     /**
      * Gets the current position of the mechanism in the simulation.
      *
-     * @return The current position of the mechanism.
+     * @return The current position of the mechanism
      */
     Angle getMechanismPosition();
 
     /**
      * Gets the current velocity of the mechanism in the simulation.
      *
-     * @return The current velocity of the mechanism.
+     * @return The current velocity of the mechanism
      */
     AngularVelocity getMechanismVelocity();
+
+    /**
+     * Gets the current draw of the mechanism in the simulation.
+     *
+     * @return The current draw of the mechanism
+     */
+    Current getCurrentDraw();
 
     /**
      * Gets the wrapped WPILib linear system simulation instance.
@@ -66,6 +75,7 @@ public interface SystemSim<T> {
             @Override
             public void update(Time dt) {
                 dcMotorSim.update(dt.in(Seconds));
+                BatterySimulation.addCurrentDraw(getCurrentDraw());
             }
 
             @Override
@@ -76,6 +86,11 @@ public interface SystemSim<T> {
             @Override
             public AngularVelocity getMechanismVelocity() {
                 return RadiansPerSecond.of(dcMotorSim.getAngularVelocity());
+            }
+
+            @Override
+            public Current getCurrentDraw() {
+                return Amps.of(dcMotorSim.getCurrentDraw());
             }
 
             @Override
@@ -100,6 +115,7 @@ public interface SystemSim<T> {
                 position =
                         position.plus(
                                 RadiansPerSecond.of(flywheelSim.getAngularVelocity()).times(dt));
+                BatterySimulation.addCurrentDraw(getCurrentDraw());
             }
 
             @Override
@@ -110,6 +126,11 @@ public interface SystemSim<T> {
             @Override
             public AngularVelocity getMechanismVelocity() {
                 return RadiansPerSecond.of(flywheelSim.getAngularVelocity());
+            }
+
+            @Override
+            public Current getCurrentDraw() {
+                return Amps.of(flywheelSim.getCurrentDraw());
             }
 
             @Override
@@ -129,6 +150,7 @@ public interface SystemSim<T> {
             @Override
             public void update(Time dt) {
                 armSim.update(dt.in(Seconds));
+                BatterySimulation.addCurrentDraw(getCurrentDraw());
             }
 
             @Override
@@ -139,6 +161,11 @@ public interface SystemSim<T> {
             @Override
             public AngularVelocity getMechanismVelocity() {
                 return RadiansPerSecond.of(armSim.getVelocity());
+            }
+
+            @Override
+            public Current getCurrentDraw() {
+                return Amps.of(armSim.getCurrentDraw());
             }
 
             @Override
@@ -158,6 +185,7 @@ public interface SystemSim<T> {
             @Override
             public void update(Time dt) {
                 elevatorSim.update(dt.in(Seconds));
+                BatterySimulation.addCurrentDraw(getCurrentDraw());
             }
 
             @Override
@@ -168,6 +196,11 @@ public interface SystemSim<T> {
             @Override
             public AngularVelocity getMechanismVelocity() {
                 return RadiansPerSecond.of(elevatorSim.getVelocity() / drumRadius.in(Meters));
+            }
+
+            @Override
+            public Current getCurrentDraw() {
+                return Amps.of(elevatorSim.getCurrentDraw());
             }
 
             @Override
