@@ -36,7 +36,7 @@ public interface TurretConstants {
                         "Superstructure/Turret/SOTM Tolerance (Far)",
                         6.0); /* Rotation2d.fromDegrees(10.0); */
         Angle FOTM_TOLERANCE = Degrees.of(10.0);
-        Angle KB = Degrees.of(0.0);
+        Angle KB = Degrees.zero();
         Angle LEFT_CORNER = Degrees.of(-233.0);
         Angle RIGHT_CORNER = Degrees.of(53.0);
         double RESOLUTION_OF_ABSOLUTE_ENCODER = 0.1;
@@ -52,7 +52,7 @@ public interface TurretConstants {
         Transform2d TURRET_OFFSET =
                 new Transform2d(
                         Units.inchesToMeters(-4.0), Units.inchesToMeters(8.0), Rotation2d.ZERO);
-        Distance TURRET_HEIGHT = Inches.of(0.0);
+        Distance TURRET_HEIGHT = Inches.zero();
         double GEAR_RATIO_MOTOR_TO_MECH = (60.0 / 9.0) * (95.0 / 12.0); /* 1425.0 / 36.0; */
         Time READY_TO_SHOOT_DEBOUNCE = Milliseconds.of(50);
         MomentOfInertia MOI = KilogramSquareMeters.of(0.05);
