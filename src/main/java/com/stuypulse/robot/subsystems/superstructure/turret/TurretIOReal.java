@@ -13,7 +13,7 @@ import com.ctre.phoenix6.hardware.CANcoder;
 public class TurretIOReal extends TurretIOBase {
     public TurretIOReal() {
         super(
-                new LoggedTalonFX(TurretPorts.TURRET_MOTOR),
+                new LoggedTalonFX(TurretPorts.TURRET_MOTOR, GlobalPorts.SYSTEMCORE),
                 new CANcoder(TurretPorts.ENCODER_17T, GlobalPorts.SYSTEMCORE),
                 new CANcoder(TurretPorts.ENCODER_18T, GlobalPorts.SYSTEMCORE));
     }
