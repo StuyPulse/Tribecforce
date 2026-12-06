@@ -30,18 +30,18 @@ public interface HoodIO {
 
     class HoodIOOutputs {
         @AutoLogOutput(key = "Superstruture/Hood/Output Mode")
-        public HoodIOOutputMode outputMode = HoodIOOutputMode.POSITION;
+        HoodIOOutputMode outputMode = HoodIOOutputMode.POSITION;
 
         @AutoLogOutput(key = "Superstructure/Hood/Target Position")
-        public Angle targetPosition = Degrees.zero();
+        Angle targetPosition = Degrees.zero();
 
         @AutoLogOutput(key = "Superstructure/Hood/Target Voltage")
-        public Voltage voltage = Volts.zero();
+        Voltage voltage = Volts.zero();
     }
 
-    public default void readInputs(HoodIOInputs inputs) {}
+    default void readInputs(HoodIOInputs inputs) {}
 
-    public default void applyOutputs(HoodIOOutputs ouptuts) {}
+    default void applyOutputs(HoodIOOutputs ouptuts) {}
 
-    public default void seedHoodPosition(Angle position) {}
+    default void seedHoodPosition(Angle position) {}
 }

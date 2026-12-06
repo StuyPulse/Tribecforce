@@ -32,7 +32,7 @@ public interface ShooterIO {
         AngularVelocity targetVelocity = RPM.zero();
     }
 
-    public default void readInputs(ShooterIOInputs inputs) {}
+    default void readInputs(ShooterIOInputs inputs) {}
 
-    public default void applyOutputs(ShooterIOOutputs outputs) {}
+    default void applyOutputs(ShooterIOOutputs outputs) {}
 }

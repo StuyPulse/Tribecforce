@@ -39,9 +39,9 @@ public interface TurretIO {
         Voltage feedForward = Volts.zero();
     }
 
-    public default void readInputs(TurretIOInputs inputs) {}
+    default void readInputs(TurretIOInputs inputs) {}
 
-    public default void applyOutputs(TurretIOOutputs outputs) {}
+    default void applyOutputs(TurretIOOutputs outputs) {}
 
-    public default void seedTurretAngle(Angle angle) {}
+    default void seedTurretAngle(Angle angle) {}
 }
