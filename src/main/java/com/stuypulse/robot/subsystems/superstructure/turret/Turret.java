@@ -4,10 +4,12 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.turret;
 
-import static org.wpilib.units.Units.Degrees;
-import static org.wpilib.units.Units.Seconds;
+import static org.wpilib.units.Units.*;
 
+import com.stuypulse.robot.constants.DriverConstants;
+import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.superstructure.Superstructure.TurretState;
+import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.TurretGains;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.TurretSettings;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretIO.TurretIOOutputs;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretIO.TurretOutputMode;
@@ -18,6 +20,7 @@ import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.filter.Debouncer.DebounceType;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.util.option.Option;
 
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -33,6 +36,12 @@ public class Turret extends PeriodicSubsystem {
 
     private final Debouncer readyToShoot;
 
+    private boolean hasUsedAbsoluteEncoder;
+    private boolean hasInitializedFilter;
+    private double prevWrappedTargetAngleDeg;
+    private boolean driverIsMoving;
+    private boolean isWrapping;
+
     public Turret(TurretIO io) {
         this.io = io;
         this.state = TurretState.SCORE;
@@ -40,6 +49,12 @@ public class Turret extends PeriodicSubsystem {
                 new Debouncer(
                         TurretConstants.TurretSettings.READY_TO_SHOOT_DEBOUNCE.in(Seconds),
                         DebounceType.BOTH);
+
+        this.hasUsedAbsoluteEncoder = false;
+        this.hasInitializedFilter = false;
+        this.prevWrappedTargetAngleDeg = 0.0; // will get actually initialized in periodic
+        this.driverIsMoving = false;
+        this.isWrapping = false;
     }
 
     // STATE - handled by superstructure
@@ -60,13 +75,13 @@ public class Turret extends PeriodicSubsystem {
         this.outputs.targetPosition = position;
     }
 
-    private void runTurretSeedAngle(Rotation2d angle) {
+    private void seedTurretAngle(Angle angle) {
         this.outputs.turretSeedAngle = Option.some(angle); // getVectorSpaceAngle()
     }
 
     // helper function to get delta degrees between target & current, aware of range
-    private double getDelta(double target, double current) {
-        double delta = (target - current) % 360;
+    private double getDelta(double targetDegrees, double currentDegrees) {
+        double delta = (targetDegrees - currentDegrees) % 360;
 
         if (delta > 180.0) {
             delta -= 360;
@@ -74,31 +89,68 @@ public class Turret extends PeriodicSubsystem {
             delta += 360;
         }
 
-        if (current + delta > TurretSettings.RANGE_CW.in(Degrees)) {
+        if (currentDegrees + delta > TurretSettings.RANGE_CW.in(Degrees)) {
             return delta - 360;
         }
-        if (current + delta < TurretSettings.RANGE_CCW.in(Degrees)) {
+        if (currentDegrees + delta < TurretSettings.RANGE_CCW.in(Degrees)) {
             return delta + 360;
         }
 
         return delta;
     }
 
-    // EXPOSED OUTPUT MANAGEMENT
+    // SUPERSTRUCTURE-EXPOSED MANAGEMENT METHODS
     public void runTurretStop() {
         this.outputs.outputMode = TurretOutputMode.STOP;
     }
 
-    public void runScoringAngle(Angle scoringAngle) {
+    public void runTargetAngle(Angle scoringAngle, double swerveAngularVelocityRadiansPerSecond) {
         this.runTurretPosition(scoringAngle);
+
+        double currentAngleDeg = inputs.turretMotorInputs.position.in(Degrees);
+        double deltaDeg = getDelta(outputs.targetPosition.in(Degrees), currentAngleDeg);
+        double wrappedTargetDeg = currentAngleDeg + deltaDeg;
+
+        if (!hasInitializedFilter) {
+            prevWrappedTargetAngleDeg = wrappedTargetDeg;
+            hasInitializedFilter = true;
+        }
+
+        double delta = wrappedTargetDeg - prevWrappedTargetAngleDeg;
+
+        boolean deltaIsSignificant = TurretSettings.SETPOINT_FILTER_THRESHOLD_DEG.lt(Degrees.of(Math.abs(delta)));
+
+        if (deltaIsSignificant || driverIsMoving) {
+            prevWrappedTargetAngleDeg = wrappedTargetDeg;
+        }
+
+        if(isWrapping) {
+            isWrapping = Math.abs(delta) > TurretSettings.GAIN_SWITCHING_THRESHOLD_END.in(Degrees);
+        } else {
+            isWrapping = Math.abs(delta) > TurretSettings.GAIN_SWITCHING_THRESHOLD_START.in(Degrees);
+        }
+
+        double omega = swerveAngularVelocityRadiansPerSecond;
+        double omegaFF = TurretGains.kOmega * omega;
+        double setpointVelocityRPS = delta / (360 * GlobalSettings.DT.in(Seconds));
+
+        // the component of the turret's setpoint velocity that comes from robot translation
+        double translationalComponentVelocityRPS = setpointVelocityRPS - omega / (2 * Math.PI);
+        double translationFF = TurretGains.kTranslation * translationalComponentVelocityRPS;
+
+        outputs.feedForward = Volts.of(omegaFF + translationFF);
+    }
+
+    public void setDriverIsMoving(boolean isMoving) {
+        this.driverIsMoving = isMoving;
     }
 
     @Override
     public void periodic() {
         io.readInputs(inputs);
         Logger.processInputs(getName(), inputs);
-
-        double currentAngle = inputs.turretMotorInputs.position.in(Degrees);
-        double wrappedTarget = currentAngle + getDelta(outputs.targetPosition.in(Degrees), currentAngle);
+        if (!hasUsedAbsoluteEncoder) {
+            seedTurretAngle(getVectorSpaceAngle());
+        }
     }
 }

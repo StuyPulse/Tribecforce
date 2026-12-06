@@ -91,21 +91,16 @@ public interface TurretConstants {
         }
 
         public interface slot1 {
-            LoggedNetworkNumber kP =
-                    new LoggedNetworkNumber("Superstructure/Turret/Gains/kP", 150.0);
-            /* 80 */ LoggedNetworkNumber kI =
-                    new LoggedNetworkNumber("Superstructure/Turret/Gains/kI", 0.0);
-            LoggedNetworkNumber kD = new LoggedNetworkNumber("Superstructure/Turret/Gains/kD", 3.0);
-            /* 10 */ LoggedNetworkNumber kS =
-                    new LoggedNetworkNumber("Superstructure/Turret/Gains/kS", 0.4775);
-            LoggedNetworkNumber kV = new LoggedNetworkNumber("Superstructure/Turret/Gains/kV", 0.0);
-            LoggedNetworkNumber kA = new LoggedNetworkNumber("Superstructure/Turret/Gains/kA", 0.0);
+            double kP = 150.0; // 80 
+            double kI = 0.0;
+            double kD = 3.0; // 10
+            double kS = 0.4775;
+            double kV = 0.0;
+            double kA = 0.0;
         }
 
-        LoggedNetworkNumber kOmega =
-                new LoggedNetworkNumber("Superstructure/Turret/Gains/kOmega", 3.43);
-        LoggedNetworkNumber kTranslation =
-                new LoggedNetworkNumber("Superstructure/Turret/Gains/kTranslation", 0.0);
+        double kOmega = 3.43;
+        double kTranslation = 0.0;
     }
 
     interface TurretConfigs {
@@ -126,14 +121,14 @@ public interface TurretConstants {
                                 TurretGains.slot0.kS, TurretGains.slot0.kV, TurretGains.slot0.kA, 2)
                         .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign, 2)
                         .withPIDConstants(
-                                TurretGains.slot1.kP.get(),
-                                TurretGains.slot1.kI.get(),
-                                TurretGains.slot1.kD.get(),
+                                TurretGains.slot1.kP,
+                                TurretGains.slot1.kI,
+                                TurretGains.slot1.kD,
                                 1)
                         .withFFConstants(
-                                TurretGains.slot1.kS.get(),
-                                TurretGains.slot1.kV.get(),
-                                TurretGains.slot1.kA.get(),
+                                TurretGains.slot1.kS,
+                                TurretGains.slot1.kV,
+                                TurretGains.slot1.kA,
                                 1)
                         .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign, 1)
                         .withSensorToMechanismRatio(TurretSettings.GEAR_RATIO_MOTOR_TO_MECH)

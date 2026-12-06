@@ -9,7 +9,6 @@ import static org.wpilib.units.Units.Rotations;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.TurretConfigs;
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.util.option.Option;
 import org.wpilib.util.option.Some;
@@ -24,11 +23,6 @@ abstract class TurretIOBase implements TurretIO {
     private final CANcoder encoder17t;
     private final CANcoder encoder18t;
 
-    private boolean hasUsedAbsoluteEncoder;
-    private boolean hasInitializedFilter;
-    private Angle prevActualTargetAngle;
-    private boolean isWrapping;
-
     private final PositionVoltage controller;
 
     private final StatusSignal<Double> turretMotorClosedLoopError;
@@ -39,11 +33,6 @@ abstract class TurretIOBase implements TurretIO {
         this.turretMotor = turretMotor;
         this.encoder17t = encoder17t;
         this.encoder18t = encoder18t;
-
-        this.hasUsedAbsoluteEncoder = false;
-        this.hasInitializedFilter = false;
-        this.prevActualTargetAngle = Rotations.zero(); // set up properly
-        this.isWrapping = false;
 
         controller = new PositionVoltage(Rotations.zero()).withEnableFOC(true);
 
@@ -93,10 +82,14 @@ abstract class TurretIOBase implements TurretIO {
         switch (outputs.outputMode) {
             case STOP -> turretMotor.stopMotor();
             case POSITION ->
-                    turretMotor.setControl(controller.withPosition(outputs.targetPosition));
+                    turretMotor.setControl(
+                        controller
+                            .withPosition(outputs.targetPosition)
+                            .withSlot(outputs.slot)
+                            .withFeedForward(outputs.feedForward));
         }
-        if (outputs.turretSeedAngle instanceof Some(Rotation2d seedRotation)) {
-            turretMotor.setPosition(seedRotation.getRotations());
+        if (outputs.turretSeedAngle instanceof Some(Angle seedRotation)) {
+            turretMotor.setPosition(seedRotation);
             outputs.turretSeedAngle = Option.none();
         }
     }

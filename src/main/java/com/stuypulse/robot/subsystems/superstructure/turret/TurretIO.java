@@ -5,11 +5,12 @@
 package com.stuypulse.robot.subsystems.superstructure.turret;
 
 import static org.wpilib.units.Units.Rotations;
+import static org.wpilib.units.Units.Volts;
 
 import com.stuypulse.robot.util.talonfx.logged.TalonFXInputs;
 
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Voltage;
 import org.wpilib.util.option.Option;
 
 import org.littletonrobotics.junction.AutoLog;
@@ -31,7 +32,9 @@ public interface TurretIO {
     class TurretIOOutputs {
         TurretOutputMode outputMode = TurretOutputMode.STOP;
         Angle targetPosition = Rotations.zero();
-        Option<Rotation2d> turretSeedAngle = Option.none();
+        Option<Angle> turretSeedAngle = Option.none();
+        int slot = 0;
+        Voltage feedForward = Volts.zero();
     }
 
     public default void readInputs(TurretIOInputs inputs) {}
