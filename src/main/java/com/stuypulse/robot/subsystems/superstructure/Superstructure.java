@@ -68,9 +68,10 @@ public class Superstructure extends PeriodicSubsystem {
         stateMachine.setInitialState(idk);
 
         this.turretState = TurretState.IDLE;
-        this.readyToShoot = new Debouncer(
-                TurretConstants.TurretSettings.READY_TO_SHOOT_DEBOUNCE.in(Seconds),
-                DebounceType.BOTH);
+        this.readyToShoot =
+                new Debouncer(
+                        TurretConstants.TurretSettings.READY_TO_SHOOT_DEBOUNCE.in(Seconds),
+                        DebounceType.BOTH);
         this.interpolator = new InterpolationCalculator(this::getTurretPose);
         this.sotmCalculator =
                 new SOTMCalculator(
@@ -175,18 +176,20 @@ public class Superstructure extends PeriodicSubsystem {
                 turretTargetAngle, driverMovingSupplier.get(), swerveVelocitySupplier.get().omega);
 
         double error = turret.getTurretAngle().minus(turretTargetAngle).in(Rotations);
-        double tolerance = switch (turretState) {
-            case SOTM ->
-                getTurretPose()
-                        .getTranslation()
-                        .getDistance(
-                                FieldConstants.HUB_CENTER
-                                        .getTranslation()) > TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get()
-                                                ? TurretSettings.SOTM_TOLERANCE_CLOSE.get() / 360.0
-                                                : TurretSettings.SOTM_TOLERANCE_FAR.get() / 360.0;
-            case FOTM -> TurretSettings.FOTM_TOLERANCE.in(Rotations);
-            default -> TurretSettings.TOLERANCE.in(Rotations);
-        };
+        double tolerance =
+                switch (turretState) {
+                    case SOTM ->
+                            getTurretPose()
+                                                    .getTranslation()
+                                                    .getDistance(
+                                                            FieldConstants.HUB_CENTER
+                                                                    .getTranslation())
+                                            > TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get()
+                                    ? TurretSettings.SOTM_TOLERANCE_CLOSE.get() / 360.0
+                                    : TurretSettings.SOTM_TOLERANCE_FAR.get() / 360.0;
+                    case FOTM -> TurretSettings.FOTM_TOLERANCE.in(Rotations);
+                    default -> TurretSettings.TOLERANCE.in(Rotations);
+                };
         boolean isReady = readyToShoot.calculate(Math.abs(error) < tolerance);
 
         // if supposed to be idle or disabled, override the previous instruction with this

@@ -55,6 +55,7 @@ public interface TurretConstants {
         Distance TURRET_HEIGHT = Inches.of(0.0);
         double GEAR_RATIO_MOTOR_TO_MECH = (60.0 / 9.0) * (95.0 / 12.0); /* 1425.0 / 36.0; */
         Time READY_TO_SHOOT_DEBOUNCE = Milliseconds.of(50);
+        MomentOfInertia MOI = KilogramSquareMeters.of(0.05);
 
         /*
          * LoggedNetworkNumber ARBITRARY_kA_TERM = new //

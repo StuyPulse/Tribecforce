@@ -99,7 +99,8 @@ public class Turret extends PeriodicSubsystem {
 
         double delta = wrappedTargetDeg - prevWrappedTargetAngleDeg;
 
-        boolean deltaIsSignificant = TurretSettings.SETPOINT_FILTER_THRESHOLD_DEG.lt(Degrees.of(Math.abs(delta)));
+        boolean deltaIsSignificant =
+                TurretSettings.SETPOINT_FILTER_THRESHOLD_DEG.lt(Degrees.of(Math.abs(delta)));
 
         if (deltaIsSignificant || driverIsMoving) {
             prevWrappedTargetAngleDeg = wrappedTargetDeg;
@@ -108,7 +109,8 @@ public class Turret extends PeriodicSubsystem {
         if (isWrapping) {
             isWrapping = Math.abs(delta) > TurretSettings.GAIN_SWITCHING_THRESHOLD_END.in(Degrees);
         } else {
-            isWrapping = Math.abs(delta) > TurretSettings.GAIN_SWITCHING_THRESHOLD_START.in(Degrees);
+            isWrapping =
+                    Math.abs(delta) > TurretSettings.GAIN_SWITCHING_THRESHOLD_START.in(Degrees);
         }
 
         double omega = swerveAngularVelocityRadiansPerSecond;

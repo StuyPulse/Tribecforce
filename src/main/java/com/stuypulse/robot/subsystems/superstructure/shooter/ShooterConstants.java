@@ -22,6 +22,8 @@ public interface ShooterConstants {
         double GEAR_RATIO = 1.0;
         Distance FLYWHEEL_RADIUS = Inches.of(3.965 / 2.0);
 
+        MomentOfInertia MOI = KilogramSquareMeters.of(0.05);
+
         public interface Setpoints {
             LoggedNetworkNumber MANUAL_OVERRIDE =
                     new LoggedNetworkNumber(

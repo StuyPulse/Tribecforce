@@ -4,15 +4,16 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.shooter;
 
-import org.littletonrobotics.junction.Logger;
-import org.wpilib.math.filter.Debouncer.DebounceType;
-import org.wpilib.math.filter.Debouncer;
-import org.wpilib.units.measure.AngularVelocity;
-
 import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterConstants.ShooterSettings;
 import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIO.ShooterIOOutputMode;
 import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIO.ShooterIOOutputs;
 import com.stuypulse.robot.util.PeriodicSubsystem;
+
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
+import org.wpilib.units.measure.AngularVelocity;
+
+import org.littletonrobotics.junction.Logger;
 
 public class Shooter extends PeriodicSubsystem {
     private final ShooterIO io;
@@ -37,7 +38,8 @@ public class Shooter extends PeriodicSubsystem {
     }
 
     public boolean isCurrentlyShooting() {
-        return currentlyShooting.calculate(inputs.shooterFollowerInputs.statorCurrent.gt(ShooterSettings.IS_SHOOTING_CURRENT));
+        return currentlyShooting.calculate(
+                inputs.shooterFollowerInputs.statorCurrent.gt(ShooterSettings.IS_SHOOTING_CURRENT));
     }
 
     // OUTPUT MANAGEMENT
