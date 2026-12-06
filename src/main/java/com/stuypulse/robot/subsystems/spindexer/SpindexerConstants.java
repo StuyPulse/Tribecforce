@@ -38,7 +38,7 @@ public interface SpindexerConstants {
         int MOTOR_FOLLOW = 31;
     }
 
-    interface SpindexerMotorConfig {
+    interface SpindexerDeviceConfigs {
         TalonFXConfig SPINDEXER_MOTOR_CONFIG =
                 new TalonFXConfig()
                         .withInvertedValue(InvertedValue.Clockwise_Positive)

@@ -5,7 +5,7 @@
 package com.stuypulse.robot.subsystems.spindexer;
 
 import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerDeviceIds;
-import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerMotorConfig;
+import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerDeviceConfigs;
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 import com.ctre.phoenix6.controls.DutyCycleOut;
@@ -23,8 +23,8 @@ public class SpindexerIOBase implements SpindexerIO {
         this.leaderMotor = leaderMotor;
         this.followerMotor = followerMotor;
 
-        SpindexerMotorConfig.SPINDEXER_MOTOR_CONFIG.configure(leaderMotor);
-        SpindexerMotorConfig.SPINDEXER_MOTOR_CONFIG.configure(followerMotor);
+        SpindexerDeviceConfigs.SPINDEXER_MOTOR_CONFIG.configure(leaderMotor);
+        SpindexerDeviceConfigs.SPINDEXER_MOTOR_CONFIG.configure(followerMotor);
 
         this.controller = new DutyCycleOut(0).withEnableFOC(true);
         this.followerController =
