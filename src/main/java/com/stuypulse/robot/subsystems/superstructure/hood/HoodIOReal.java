@@ -4,4 +4,11 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.hood;
 
-public class HoodIOReal {}
+import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodPorts;
+import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
+
+public class HoodIOReal extends HoodIOBase {
+    public HoodIOReal() {
+        super(new LoggedTalonFX(HoodPorts.MOTOR));
+    }
+}
