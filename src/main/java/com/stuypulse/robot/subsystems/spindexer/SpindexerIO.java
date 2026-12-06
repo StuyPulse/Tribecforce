@@ -29,7 +29,7 @@ public interface SpindexerIO {
         DUTY_CYCLE
     }
 
-    public default void updateInputs(SpindexerIOInputs inputs) {}
+    default void updateInputs(SpindexerIOInputs inputs) {}
 
-    public default void applyOutputs(SpindexerIOOutputs outputs) {}
+    default void applyOutputs(SpindexerIOOutputs outputs) {}
 }
