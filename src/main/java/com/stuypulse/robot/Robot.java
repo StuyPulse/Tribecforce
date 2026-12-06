@@ -36,6 +36,7 @@ import com.stuypulse.robot.subsystems.vision.VisionIOLimelight;
 import com.stuypulse.robot.subsystems.vision.VisionIOPhoton;
 import com.stuypulse.robot.subsystems.vision.VisionIOPhotonSim;
 import com.stuypulse.robot.util.PeriodicSubsystem;
+import com.stuypulse.robot.util.robotsimulation.BatterySimulation;
 
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandGamepad;
@@ -275,5 +276,10 @@ public class Robot extends LoggedOpModeRobot {
     public void robotPeriodic() {
         defaultScheduler.run();
         PeriodicSubsystem.runAllPeriodicAfterScheduler();
+    }
+    
+    @Override
+    public void simulationPeriodic() {
+        BatterySimulation.updateBatterySim();
     }
 }
