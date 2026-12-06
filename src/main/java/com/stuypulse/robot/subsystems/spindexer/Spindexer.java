@@ -23,7 +23,7 @@ public class Spindexer extends PeriodicSubsystem {
     private SpindexerIOInputsAutoLogged inputs;
     private SpindexerIOOutputs outputs;
 
-    @AutoLogOutput(key = "States/Spindexer")
+    @AutoLogOutput(key = "Spindexer/State")
     private SpindexerState state;
 
     private Debouncer isStallingDebouncer;
@@ -74,8 +74,6 @@ public class Spindexer extends PeriodicSubsystem {
         io.updateInputs(inputs);
         Logger.processInputs("Spindexer", inputs);
         
-        Logger.recordOutput("Spindexer/State", state);
-
         if (!GlobalSettings.EnabledSubsystems.SPINDEXER.get()) {
             stopMotors();
             return;
