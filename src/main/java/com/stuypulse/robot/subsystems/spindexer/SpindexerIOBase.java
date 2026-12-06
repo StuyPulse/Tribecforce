@@ -4,8 +4,8 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.spindexer;
 
-import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerDeviceIds;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerDeviceConfigs;
+import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerDeviceIds;
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 import com.ctre.phoenix6.controls.DutyCycleOut;
