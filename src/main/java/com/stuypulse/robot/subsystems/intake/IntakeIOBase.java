@@ -46,12 +46,14 @@ public abstract class IntakeIOBase implements IntakeIO {
         this.rollerFollower.setControl(follower);
     }
 
+    @Override
     public void updateInputs(IntakeIOInputs inputs) {
         pivotMotor.updateInputs(inputs.pivotInputs);
         rollerLeader.updateInputs(inputs.leftMotorInputs);
         rollerFollower.updateInputs(inputs.rightMotorInputs);
     }
 
+    @Override
     public void applyOutputs(IntakeIOOutputs outputs) {
         switch (outputs.pivotMode) {
             case POSITION ->
