@@ -37,7 +37,7 @@ public class SpindexerIOSim extends SpindexerIOBase {
         TalonFXSimulation follower =
                 new TalonFXSimulation(
                         SpindexerDeviceIds.MOTOR_FOLLOW, SpindexerSettings.GEAR_RATIO, motorSim);
-                        
+
         super(leader, follower);
         follower.linkToReference(leader);
 

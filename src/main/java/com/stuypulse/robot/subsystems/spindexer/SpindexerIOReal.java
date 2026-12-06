@@ -4,14 +4,15 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.spindexer;
 
-import com.stuypulse.robot.constants.GlobalPorts;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerDeviceIds;
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 public class SpindexerIOReal extends SpindexerIOBase {
     public SpindexerIOReal() {
-        LoggedTalonFX leader = new LoggedTalonFX(SpindexerDeviceIds.MOTOR_LEAD, GlobalPorts.SYSTEMCORE);
-        LoggedTalonFX follower = new LoggedTalonFX(SpindexerDeviceIds.MOTOR_FOLLOW, GlobalPorts.SYSTEMCORE);
+        LoggedTalonFX leader =
+                new LoggedTalonFX(SpindexerDeviceIds.MOTOR_LEAD);
+        LoggedTalonFX follower =
+                new LoggedTalonFX(SpindexerDeviceIds.MOTOR_FOLLOW);
 
         super(leader, follower);
     }
