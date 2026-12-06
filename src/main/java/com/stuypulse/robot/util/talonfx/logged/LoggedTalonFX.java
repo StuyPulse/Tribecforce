@@ -4,6 +4,8 @@
 /**************************************************************/
 package com.stuypulse.robot.util.talonfx.logged;
 
+import com.stuypulse.robot.constants.GlobalPorts;
+
 import org.wpilib.units.measure.*;
 import org.wpilib.util.Alert;
 
@@ -83,6 +85,12 @@ public class LoggedTalonFX extends TalonFX {
     // keep references of alerts to stop java from complaining about resource leak
     private final List<Alert> additionalSignalAlerts = new ArrayList<>();
 
+    /**
+     * Instantiates a new LoggedTalonFX
+     *
+     * @param deviceId The CAN device ID of the TalonFX
+     * @param bus The CAN bus to which the TalonFX is connected
+     */
     public LoggedTalonFX(int deviceId, CANBus bus) {
         super(deviceId, bus);
         supplyCurrent = getSupplyCurrent();
@@ -91,6 +99,15 @@ public class LoggedTalonFX extends TalonFX {
         position = getPosition();
         appliedVoltage = getMotorVoltage();
         velocity = getVelocity();
+    }
+
+    /**
+     * Instantiates a new LoggedTalonFX on the default CAN bus of {@link GlobalPorts#SYSTEMCORE}.
+     *
+     * @param deviceId The CAN device ID of the TalonFX
+     */
+    public LoggedTalonFX(int deviceId) {
+        this(deviceId, GlobalPorts.SYSTEMCORE);
     }
 
     /**
