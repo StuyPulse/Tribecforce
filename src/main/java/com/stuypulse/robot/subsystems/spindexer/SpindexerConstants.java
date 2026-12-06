@@ -46,19 +46,6 @@ public interface SpindexerConstants {
                         .withSupplyCurrentLimit(SpindexerSettings.SUPPLY_CURRENT_LIMIT)
                         .withStatorCurrentLimitEnabled(false)
                         .withRampRate(SpindexerSettings.RAMP_RATE)
-                        .withPIDConstants(
-                                SpindexerGains.kP, SpindexerGains.kI, SpindexerGains.kD, 0)
-                        .withFFConstants(SpindexerGains.kS, SpindexerGains.kV, SpindexerGains.kA, 0)
                         .withSensorToMechanismRatio(SpindexerSettings.GEAR_RATIO);
-    }
-
-    interface SpindexerGains {
-        double kP = 1.2;
-        double kI = 0.0;
-        double kD = 10.0;
-
-        double kS = 0.25;
-        double kV = 1.2;
-        double kA = 0.010876;
     }
 }

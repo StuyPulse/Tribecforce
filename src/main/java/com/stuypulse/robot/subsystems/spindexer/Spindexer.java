@@ -73,12 +73,12 @@ public class Spindexer extends PeriodicSubsystem {
     public void periodic() {
         io.updateInputs(inputs);
         Logger.processInputs("Spindexer", inputs);
-        
+
         if (!GlobalSettings.EnabledSubsystems.SPINDEXER.get()) {
             stopMotors();
             return;
         }
-        
+
         switch (state) {
             case STOP -> stopMotors();
             case FORWARD -> runDutyCycle(SpindexerSettings.FORWARD_DUTY_CYCLE);
