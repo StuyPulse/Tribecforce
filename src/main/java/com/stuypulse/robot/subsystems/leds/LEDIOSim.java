@@ -95,7 +95,7 @@ public class LEDIOSim extends LEDIOReal {
         double coolRate =
                 (simTempC - ambientTempC) * LEDSimulation.THERMAL_COOLING_COEFF.in(Celsius);
         simTempC += (heatRate - coolRate) * deltaTime.in(Seconds);
-        ledSim.setDeviceTemp(Celsius.of(simTempC));
+        ledSim.setDeviceTemp(simTempC);
     }
 
     @Override
