@@ -24,6 +24,8 @@ public interface GlobalSettings {
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Swerve", true);
         LoggedNetworkBoolean VISION =
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Vision", true);
+        LoggedNetworkBoolean HANDOFF =
+                new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Handoff", true);
         LoggedNetworkBoolean SPINDEXER =
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Spindexer", true);
     }

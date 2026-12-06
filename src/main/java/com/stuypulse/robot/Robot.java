@@ -12,6 +12,10 @@ import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.generated.BuildConstants;
 import com.stuypulse.robot.opmodes.AutonOpMode;
 import com.stuypulse.robot.opmodes.sysid.SwerveDriveSysId;
+import com.stuypulse.robot.subsystems.handoff.Handoff;
+import com.stuypulse.robot.subsystems.handoff.HandoffIO;
+import com.stuypulse.robot.subsystems.handoff.HandoffIOReal;
+import com.stuypulse.robot.subsystems.handoff.HandoffIOSim;
 import com.stuypulse.robot.subsystems.spindexer.Spindexer;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
@@ -89,6 +93,7 @@ public class Robot extends LoggedOpModeRobot {
             new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic controller
     public final Swerve swerve;
     public final Vision vision;
+    public final Handoff handoff;
     public final Spindexer spindexer;
 
     public final Scheduler defaultScheduler;
@@ -116,6 +121,8 @@ public class Robot extends LoggedOpModeRobot {
                                     : new VisionIOPhoton(
                                             camera.getName(), camera.getRobotToCamera()));
                 }
+
+                handoff = new Handoff(new HandoffIOReal());
                 spindexer = new Spindexer(new SpindexerIOReal());
             }
 
@@ -134,6 +141,7 @@ public class Robot extends LoggedOpModeRobot {
                                     camera.getName(), camera.getRobotToCamera(), swerve::getPose));
                 }
 
+                handoff = new Handoff(new HandoffIOSim());
                 spindexer = new Spindexer(new SpindexerIOSim());
             }
 
@@ -149,6 +157,7 @@ public class Robot extends LoggedOpModeRobot {
                     visionIOMap.put(camera, new VisionIO() {});
                 }
 
+                handoff = new Handoff(new HandoffIO() {});
                 spindexer = new Spindexer(new SpindexerIO() {});
             }
         }
