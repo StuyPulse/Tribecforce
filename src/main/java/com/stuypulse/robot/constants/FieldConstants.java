@@ -8,7 +8,6 @@ import org.wpilib.fields.Field;
 import org.wpilib.fields.Fields;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.util.Units;
 import org.wpilib.smartdashboard.Field2d;
 
@@ -27,9 +26,18 @@ public interface FieldConstants {
         return poses.stream().map(FieldConstants::transformToOppositeAlliance).toList();
     }
 
-    Pose2d HUB_CENTER = new Pose2d(Units.inchesToMeters(182.11), FIELD_LAYOUT.width / 2.0, new Rotation2d());
-    Pose2d HUB_FAR_RIGHT_CORNER = new Pose2d(Units.inchesToMeters(205.6), FIELD_LAYOUT.width / 2.0 - Units.inchesToMeters(47 / 2.0), Rotation2d.ZERO);
-    Pose2d HUB_FAR_LEFT_CORNER = new Pose2d(Units.inchesToMeters(205.6), FIELD_LAYOUT.width / 2.0 + Units.inchesToMeters(47 / 2.0), Rotation2d.ZERO);
+    Pose2d HUB_CENTER =
+            new Pose2d(Units.inchesToMeters(182.11), FIELD_LAYOUT.width / 2.0, new Rotation2d());
+    Pose2d HUB_FAR_RIGHT_CORNER =
+            new Pose2d(
+                    Units.inchesToMeters(205.6),
+                    FIELD_LAYOUT.width / 2.0 - Units.inchesToMeters(47 / 2.0),
+                    Rotation2d.ZERO);
+    Pose2d HUB_FAR_LEFT_CORNER =
+            new Pose2d(
+                    Units.inchesToMeters(205.6),
+                    FIELD_LAYOUT.width / 2.0 + Units.inchesToMeters(47 / 2.0),
+                    Rotation2d.ZERO);
 
     double HUB_RADIUS = Units.inchesToMeters(41.7 / 2.0);
 
@@ -38,33 +46,37 @@ public interface FieldConstants {
     double OPPONENT_HUB_DS_X = FIELD_LAYOUT.length - HUB_FAR_LEFT_CORNER.getX() + 2.0 * HUB_RADIUS;
 
     double BEHIND_HUB_TOLERANCE_X = Units.inchesToMeters(144); // To extend the triangle vertex
-    double BEHIND_HUB_TOLERANCE_Y = Units.inchesToMeters(12) + Units.inchesToMeters(2); // To extend base of triangle (colinear with back hub)
+    double BEHIND_HUB_TOLERANCE_Y =
+            Units.inchesToMeters(12)
+                    + Units.inchesToMeters(
+                            2); // To extend base of triangle (colinear with back hub)
 
-    Pose2d BEHIND_HUB_TRIANGLE_VERTEX = new Pose2d(Units.inchesToMeters(182.11) + BEHIND_HUB_TOLERANCE_X, FIELD_LAYOUT.width / 2.0, Rotation2d.ZERO);
+    Pose2d BEHIND_HUB_TRIANGLE_VERTEX =
+            new Pose2d(
+                    Units.inchesToMeters(182.11) + BEHIND_HUB_TOLERANCE_X,
+                    FIELD_LAYOUT.width / 2.0,
+                    Rotation2d.ZERO);
 
-    Pose2d INNER_LEFT_FERRY_ZONE = new Pose2d(
-            Units.inchesToMeters(31.5),
-            FIELD_LAYOUT.width - Units.inchesToMeters(34.5) - Units.inchesToMeters(48),
-            new Rotation2d()
-    );
+    Pose2d INNER_LEFT_FERRY_ZONE =
+            new Pose2d(
+                    Units.inchesToMeters(31.5),
+                    FIELD_LAYOUT.width - Units.inchesToMeters(34.5) - Units.inchesToMeters(48),
+                    new Rotation2d());
 
-    Pose2d INNER_RIGHT_FERRY_ZONE = new Pose2d(
-            Units.inchesToMeters(20.75),
-            Units.inchesToMeters(76) + Units.inchesToMeters(48),
-            new Rotation2d()
-    );
+    Pose2d INNER_RIGHT_FERRY_ZONE =
+            new Pose2d(
+                    Units.inchesToMeters(20.75),
+                    Units.inchesToMeters(76) + Units.inchesToMeters(48),
+                    new Rotation2d());
 
-    Pose2d OUTER_LEFT_FERRY_ZONE = new Pose2d(
-            Units.inchesToMeters(31.5),
-            FIELD_LAYOUT.width - Units.inchesToMeters(34.5),
-            new Rotation2d()
-    );
+    Pose2d OUTER_LEFT_FERRY_ZONE =
+            new Pose2d(
+                    Units.inchesToMeters(31.5),
+                    FIELD_LAYOUT.width - Units.inchesToMeters(34.5),
+                    new Rotation2d());
 
-    Pose2d OUTER_RIGHT_FERRY_ZONE = new Pose2d(
-            Units.inchesToMeters(20.75),
-            Units.inchesToMeters(76),
-            new Rotation2d()
-    );
+    Pose2d OUTER_RIGHT_FERRY_ZONE =
+            new Pose2d(Units.inchesToMeters(20.75), Units.inchesToMeters(76), new Rotation2d());
 
     double FERRY_SWITCH_TRIGGER_METERS_FROM_EDGE = Units.inchesToMeters(75);
 
@@ -72,17 +84,15 @@ public interface FieldConstants {
         double fieldMidY = FIELD_LAYOUT.width / 2.0;
 
         if (robot.getY() > fieldMidY) {
-            if(robot.getY() > FIELD_LAYOUT.width - FERRY_SWITCH_TRIGGER_METERS_FROM_EDGE) { 
+            if (robot.getY() > FIELD_LAYOUT.width - FERRY_SWITCH_TRIGGER_METERS_FROM_EDGE) {
                 return INNER_LEFT_FERRY_ZONE;
-            }
-            else {
+            } else {
                 return OUTER_LEFT_FERRY_ZONE;
             }
         } else {
-            if(robot.getY() < FERRY_SWITCH_TRIGGER_METERS_FROM_EDGE) { 
+            if (robot.getY() < FERRY_SWITCH_TRIGGER_METERS_FROM_EDGE) {
                 return INNER_RIGHT_FERRY_ZONE;
-            }
-            else {
+            } else {
                 return OUTER_RIGHT_FERRY_ZONE;
             }
         }

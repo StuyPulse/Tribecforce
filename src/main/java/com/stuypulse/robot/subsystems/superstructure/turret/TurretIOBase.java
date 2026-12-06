@@ -29,7 +29,7 @@ abstract class TurretIOBase implements TurretIO {
     private final StatusSignal<Angle> encoder18tPos;
     private final StatusSignal<Angle> encoder17tPos;
 
-    public TurretIOBase(LoggedTalonFX turretMotor, CANcoder encoder17t, CANcoder encoder18t) {
+    protected TurretIOBase(LoggedTalonFX turretMotor, CANcoder encoder17t, CANcoder encoder18t) {
         this.turretMotor = turretMotor;
         this.encoder17t = encoder17t;
         this.encoder18t = encoder18t;
@@ -83,10 +83,10 @@ abstract class TurretIOBase implements TurretIO {
             case STOP -> turretMotor.stopMotor();
             case POSITION ->
                     turretMotor.setControl(
-                        controller
-                            .withPosition(outputs.targetPosition)
-                            .withSlot(outputs.slot)
-                            .withFeedForward(outputs.feedForward));
+                            controller
+                                    .withPosition(outputs.targetPosition)
+                                    .withSlot(outputs.slot)
+                                    .withFeedForward(outputs.feedForward));
         }
         if (outputs.turretSeedAngle instanceof Some(Angle seedRotation)) {
             turretMotor.setPosition(seedRotation);

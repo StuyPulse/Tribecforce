@@ -6,18 +6,26 @@ package com.stuypulse.robot.subsystems.superstructure.shooter;
 
 import static org.wpilib.units.Units.*;
 
-import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
+import com.stuypulse.robot.util.talonfx.config.TalonFXConfig;
+
 import org.wpilib.units.measure.*;
+
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+
+import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
 public interface ShooterConstants {
     interface ShooterSettings {
-        double IS_SHOOTING_CURRENT = 25.0;
-        
+        Current IS_SHOOTING_CURRENT = Amps.of(25.0);
+
         double GEAR_RATIO = 1.0;
         Distance FLYWHEEL_RADIUS = Inches.of(3.965 / 2.0);
 
         public interface Setpoints {
-            LoggedNetworkNumber MANUAL_OVERRIDE = new LoggedNetworkNumber("Tuning/InterpolationTesting/Shoot State Target RPM", 3863.0);
+            LoggedNetworkNumber MANUAL_OVERRIDE =
+                    new LoggedNetworkNumber(
+                            "Tuning/InterpolationTesting/Shoot State Target RPM", 3863.0);
 
             AngularVelocity REVERSE = RPM.zero();
             AngularVelocity KB = RPM.of(2675.0);
@@ -34,5 +42,27 @@ public interface ShooterConstants {
         double kS = 2.47;
         double kV = 0.01775;
         double kA = 0.0;
+    }
+
+    interface ShooterConfigs {
+        TalonFXConfig SHOOTER_MOTOR_CONFIG =
+                new TalonFXConfig()
+                        .withInvertedValue(InvertedValue.CounterClockwise_Positive)
+                        .withNeutralMode(NeutralModeValue.Coast)
+                        .withSupplyCurrentLimitEnabled(false)
+                        .withStatorCurrentLimitEnabled(false)
+                        .withPIDConstants(ShooterGains.kP, ShooterGains.kI, ShooterGains.kD, 0)
+                        .withFFConstants(ShooterGains.kS, ShooterGains.kV, ShooterGains.kA, 0)
+                        .withSensorToMechanismRatio(ShooterSettings.GEAR_RATIO)
+                        .withStatorCurrentLimit(140)
+                        .withStatorCurrentLimitEnabled(false)
+                        .withSupplyCurrentLimit(100)
+                        .withSupplyCurrentLimitEnabled(true)
+                        .withLowerLimitSupplyCurrent(60, 1);
+    }
+
+    interface ShooterPorts {
+        int MOTOR_LEAD = 47;
+        int MOTOR_FOLLOW = 46;
     }
 }

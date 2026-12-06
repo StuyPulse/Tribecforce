@@ -13,7 +13,9 @@ import static org.wpilib.units.Units.Rotations;
 import static org.wpilib.units.Units.Seconds;
 import static org.wpilib.units.Units.Volts;
 
-import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
+import com.stuypulse.robot.util.talonfx.config.CANCoderConfig;
+import com.stuypulse.robot.util.talonfx.config.TalonFXConfig;
+
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Current;
 import org.wpilib.units.measure.Distance;
@@ -25,25 +27,24 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
-import com.stuypulse.robot.util.talonfx.config.CANCoderConfig;
-import com.stuypulse.robot.util.talonfx.config.TalonFXConfig;
+
+import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
 public interface HoodConstants {
     interface HoodSettings {
         /**
-         * DISCLAIMER: THERE IS NO ABS ENCODER ON THE BOT RN
-         * The absolute encoder is mounted on a 11:1 gear reduction relative to the
-         * hood mechanism. This means:
+         * DISCLAIMER: THERE IS NO ABS ENCODER ON THE BOT RN The absolute encoder is mounted on a
+         * 11:1 gear reduction relative to the hood mechanism. This means:
          *
-         * - The encoder rotates 11 times for every 1 full rotation of the hood.
-         * - The hood's physical range of motion is only 30 degrees.
+         * <p>- The encoder rotates 11 times for every 1 full rotation of the hood. - The hood's
+         * physical range of motion is only 30 degrees.
          *
-         * Because 30° * 11 = 330°, the encoder will never exceed 360° over the
-         * entire hood travel. Therefore, the absolute encoder reading (0–330°)
-         * uniquely maps to the hood’s 0–30° mechanical range without any ambiguity.
-         *
+         * <p>Because 30° * 11 = 330°, the encoder will never exceed 360° over the entire hood
+         * travel. Therefore, the absolute encoder reading (0–330°) uniquely maps to the hood’s
+         * 0–30° mechanical range without any ambiguity.
          */
         double GEAR_RATIO = 125.4;
+
         double ENCODER_TO_MECH = 11.0;
         Voltage HOOD_HOMING_VOLTAGE = Volts.of(0.5);
 
@@ -70,11 +71,12 @@ public interface HoodConstants {
         Mass HOOD_MASS = Kilograms.of(1.0);
 
         public interface Angles {
-            LoggedNetworkNumber MANUAL_OVERRIDE = new LoggedNetworkNumber(
-                    "InterpolationTesting/Shoot State Target Angle (deg)", 44.0);
+            LoggedNetworkNumber MANUAL_OVERRIDE =
+                    new LoggedNetworkNumber(
+                            "InterpolationTesting/Shoot State Target Angle (deg)", 44.0);
             Angle MAX = FORWARD_SOFT_LIMIT;
             Angle MIN = REVERSE_SOFT_LIMIT;
-            Angle FERRY_ANGLE = MAX;// Degrees.of(44.0);
+            Angle FERRY_ANGLE = MAX; // Degrees.of(44.0);
 
             Angle STOW = Degrees.of(21.0);
             Angle KB = Degrees.of(20.0);
@@ -94,22 +96,27 @@ public interface HoodConstants {
     }
 
     interface HoodConfigs {
-        TalonFXConfig HOOD_MOTOR_CONFIG = new TalonFXConfig()
-                .withInvertedValue(InvertedValue.Clockwise_Positive)
-                .withNeutralMode(NeutralModeValue.Brake)
-                .withSupplyCurrentLimit(80.0)
-                .withStatorCurrentLimitEnabled(false)
-                .withRampRate(0.25)
-                .withPIDConstants(HoodGains.kP, HoodGains.kI, HoodGains.kD, 0)
-                .withFFConstants(HoodGains.kS, HoodGains.kV, HoodGains.kA, 0)
-                .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign, 0)
-                .withSensorToMechanismRatio(HoodSettings.GEAR_RATIO)
-                .withSoftLimits(true, true, HoodSettings.FORWARD_SOFT_LIMIT,
-                        HoodSettings.REVERSE_SOFT_LIMIT);
-        CANCoderConfig HOOD_ENCODER_CONFIG = new CANCoderConfig()
-                .withSensorDirection(SensorDirectionValue.CounterClockwise_Positive)
-                .withAbsoluteSensorDiscontinuityPoint(1.0)
-                .withMagnetOffset(HoodSettings.ENCODER_OFFSET);
+        TalonFXConfig HOOD_MOTOR_CONFIG =
+                new TalonFXConfig()
+                        .withInvertedValue(InvertedValue.Clockwise_Positive)
+                        .withNeutralMode(NeutralModeValue.Brake)
+                        .withSupplyCurrentLimit(80.0)
+                        .withStatorCurrentLimitEnabled(false)
+                        .withRampRate(0.25)
+                        .withPIDConstants(HoodGains.kP, HoodGains.kI, HoodGains.kD, 0)
+                        .withFFConstants(HoodGains.kS, HoodGains.kV, HoodGains.kA, 0)
+                        .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign, 0)
+                        .withSensorToMechanismRatio(HoodSettings.GEAR_RATIO)
+                        .withSoftLimits(
+                                true,
+                                true,
+                                HoodSettings.FORWARD_SOFT_LIMIT,
+                                HoodSettings.REVERSE_SOFT_LIMIT);
+        CANCoderConfig HOOD_ENCODER_CONFIG =
+                new CANCoderConfig()
+                        .withSensorDirection(SensorDirectionValue.CounterClockwise_Positive)
+                        .withAbsoluteSensorDiscontinuityPoint(1.0)
+                        .withMagnetOffset(HoodSettings.ENCODER_OFFSET);
     }
 
     interface HoodPorts {

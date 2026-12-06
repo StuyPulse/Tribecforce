@@ -1,13 +1,9 @@
-/************************ PROJECT TRIBECBOT *************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
-/* Use of this source code is governed by an MIT-style license */
-/* that can be found in the repository LICENSE file.           */
-/***************************************************************/
+/************************ PROJECT ZIXI ************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
+/* This work is licensed under the terms of the MIT license.  */
+/**************************************************************/
 package com.stuypulse.robot.util.superstructure;
 
-import java.util.function.Supplier;
-
-import org.littletonrobotics.junction.Logger;
 import com.stuypulse.robot.Robot;
 import com.stuypulse.robot.constants.FieldConstants;
 import com.stuypulse.robot.subsystems.superstructure.SuperstructureSettings;
@@ -22,6 +18,10 @@ import org.wpilib.math.geometry.Twist2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.smartdashboard.FieldObject2d;
 import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+
+import java.util.function.Supplier;
+import org.littletonrobotics.junction.Logger;
 
 public class SOTMCalculator {
     // private final LoggedNetworkBoolean accountForAccel = new LoggedNetworkBoolean(
@@ -48,31 +48,37 @@ public class SOTMCalculator {
     public record MoveSolution(
             Angle targetHoodAngle,
             Angle targetTurretAngle,
-            double targetShooterRPM,
+            AngularVelocity targetShooterRPM,
             Pose2d virtualPose,
-            double flightTime) {
-    }
+            double flightTime) {}
 
-    public SOTMCalculator(InterpolationCalculator interpolator, Angle hoodAngle, double shooterRPM,
-            Supplier<Pose2d> turretPoseSupplier, Supplier<Pose2d> swervePoseSupplier, Supplier<ChassisVelocities> swerveVelocitiesSupplier) {
+    public SOTMCalculator(
+            InterpolationCalculator interpolator,
+            Angle hoodAngle,
+            AngularVelocity shooterRPM,
+            Supplier<Pose2d> turretPoseSupplier,
+            Supplier<Pose2d> swervePoseSupplier,
+            Supplier<ChassisVelocities> swerveVelocitiesSupplier) {
         this.interpolator = interpolator;
         this.turretPoseSupplier = turretPoseSupplier;
         this.swervePoseSupplier = swervePoseSupplier;
         this.swerveVelocitiesSupplier = swerveVelocitiesSupplier;
-        
-        hubSol = new MoveSolution(
-                hoodAngle,
-                turretPoseSupplier.get().getRotation().getMeasure(),
-                shooterRPM,
-                FieldConstants.HUB_CENTER,
-                0.0);
 
-        ferrySol = new MoveSolution(
-                hoodAngle,
-                turretPoseSupplier.get().getRotation().getMeasure(),
-                shooterRPM,
-                FieldConstants.getFerryZonePose(swervePoseSupplier.get()),
-                0.0);
+        hubSol =
+                new MoveSolution(
+                        hoodAngle,
+                        turretPoseSupplier.get().getRotation().getMeasure(),
+                        shooterRPM,
+                        FieldConstants.HUB_CENTER,
+                        0.0);
+
+        ferrySol =
+                new MoveSolution(
+                        hoodAngle,
+                        turretPoseSupplier.get().getRotation().getMeasure(),
+                        shooterRPM,
+                        FieldConstants.getFerryZonePose(swervePoseSupplier.get()),
+                        0.0);
 
         hubPose2d = FieldConstants.FIELD_2D.getObject("hubPose");
         virtualHubPose2d = FieldConstants.FIELD_2D.getObject("virtualHubPose");
@@ -94,33 +100,33 @@ public class SOTMCalculator {
 
         /*
          * Start with v_ball * flightTime = distanceToTargetPose.
-         * 
+         *
          * We know that v_ball = v_robot + v_shooter, so
          * (v_robot + v_shooter) * flightTime = distanceToTargetPose
-         * 
+         *
          * Rearranging, we can get
          * (v_shooter) * flight_time = distanceToTargetPose - v_robot * flightTime
-         * 
+         *
          * So we can instead shoot at a virtual pose and treat the robot as stationary:
          * distanceToVirtualPose = distanceToTargetPose - v_robot * flightTime
          * (v_shooter) * flight_time = distanceToVirtualPose
-         * 
+         *
          * Looking at the first equation, we can find the virtual pose with the flight
          * time,
          * but looking at the second equation, to get the flight time we need to
          * solveBallisticWithSpeed()
          * using the virtual pose, so we have a circular dependence.
-         * 
+         *
          * Thus, we can make an initial guess for the flight time: the flight time if
          * the robot were stationary
          * We want our guess to converge such that the left side equals the right side:
          * (v_shooter) * t_guess = distanceToVirtualPose = distance - v_robot * t_guess,
          * which would make t_guess = flightTime
-         * 
+         *
          * We do the right side first using our inital guess, and then update t_guess
          * with a new guess by
          * calculating the flightTime to that virtualPose.
-         * 
+         *
          * The pose is that the flightTime converges within maxIterations.
          */
 
@@ -138,10 +144,11 @@ public class SOTMCalculator {
             double dx = vTurretX * t_guess;
             double dy = vTurretY * t_guess;
 
-            virtualPose = new Pose2d(
-                    targetPose.getX() - dx,
-                    targetPose.getY() - dy,
-                    targetPose.getRotation());
+            virtualPose =
+                    new Pose2d(
+                            targetPose.getX() - dx,
+                            targetPose.getY() - dy,
+                            targetPose.getRotation());
 
             newSol = interpolator.interpolateShotInfo(turretPose, virtualPose);
 
@@ -152,7 +159,6 @@ public class SOTMCalculator {
             t_guess = newSol.flightTimeSeconds();
 
             sol = newSol;
-
         }
 
         Translation2d virtualTranslation = virtualPose.getTranslation();
@@ -169,7 +175,8 @@ public class SOTMCalculator {
 
         return new MoveSolution(
                 sol.targetHoodAngle(),
-                TurretAngleCalculator.getPointAtTargetAngle(virtualTranslation, turretTranslation, robotHeading),
+                TurretAngleCalculator.getPointAtTargetAngle(
+                        virtualTranslation, turretTranslation, robotHeading),
                 sol.targetRPM(),
                 virtualPose,
                 sol.flightTimeSeconds());
@@ -197,12 +204,14 @@ public class SOTMCalculator {
             double dx = vTurretX * t_guess;
             double dy = vTurretY * t_guess;
 
-            virtualPose = new Pose2d(
-                    targetPose.getX() - dx,
-                    targetPose.getY() - dy,
-                    targetPose.getRotation());
+            virtualPose =
+                    new Pose2d(
+                            targetPose.getX() - dx,
+                            targetPose.getY() - dy,
+                            targetPose.getRotation());
 
-            InterpolatedFerryInfo newSol = interpolator.interpolateFerryingInfo(turretPose, virtualPose);
+            InterpolatedFerryInfo newSol =
+                    interpolator.interpolateFerryingInfo(turretPose, virtualPose);
 
             if (Math.abs(newSol.flightTimeSeconds() - t_guess) < timeTolerance) {
                 break;
@@ -211,14 +220,15 @@ public class SOTMCalculator {
             t_guess = newSol.flightTimeSeconds();
 
             sol = newSol;
-
         }
 
         if (virtualPose.getY() >= FieldConstants.FIELD_LAYOUT.width) {
-            virtualPose = new Pose2d(virtualPose.getX(), FieldConstants.FIELD_LAYOUT.width, virtualPose.getRotation());
-        }
-
-        else if (virtualPose.getY() <= 0) {
+            virtualPose =
+                    new Pose2d(
+                            virtualPose.getX(),
+                            FieldConstants.FIELD_LAYOUT.width,
+                            virtualPose.getRotation());
+        } else if (virtualPose.getY() <= 0) {
             virtualPose = new Pose2d(virtualPose.getX(), 0, virtualPose.getRotation());
         }
 
@@ -227,7 +237,8 @@ public class SOTMCalculator {
 
         return new MoveSolution(
                 sol.targetHoodAngle(),
-                TurretAngleCalculator.getPointAtTargetAngle(virtualTranslation, turretTranslation, robotHeading),
+                TurretAngleCalculator.getPointAtTargetAngle(
+                        virtualTranslation, turretTranslation, robotHeading),
                 sol.targetRPM(),
                 virtualPose,
                 sol.flightTimeSeconds());
@@ -238,8 +249,8 @@ public class SOTMCalculator {
         Pose2d turretPose = turretPoseSupplier.get();
         ChassisVelocities robotRelativeSpeeds = swerveVelocitiesSupplier.get();
 
-        ChassisVelocities fieldRelativeSpeeds = robotRelativeSpeeds.toFieldRelative(
-                robotPose.getRotation());
+        ChassisVelocities fieldRelativeSpeeds =
+                robotRelativeSpeeds.toFieldRelative(robotPose.getRotation());
 
         // Pigeon2 pigeon = swerve.getPigeon2();
         // double ax = pigeon.getAccelerationX().getValueAsDouble() * g;
@@ -262,11 +273,13 @@ public class SOTMCalculator {
 
         double t = SuperstructureSettings.SOTM.UPDATE_DELAY.getAsDouble();
 
-        Pose2d futureRobotPose = robotPose.plus(
-                new Twist2d(
-                        robotRelativeSpeeds.vx * t,
-                        robotRelativeSpeeds.vy * t,
-                        omega * t).exp());
+        Pose2d futureRobotPose =
+                robotPose.plus(
+                        new Twist2d(
+                                        robotRelativeSpeeds.vx * t,
+                                        robotRelativeSpeeds.vy * t,
+                                        omega * t)
+                                .exp());
 
         // if (accountForAccel.get()) {
         // futureRobotPose = robotPose.exp(
@@ -323,20 +336,28 @@ public class SOTMCalculator {
         // )
         // );
 
-        hubSol = solveSOTM(
-                futureTurretPose,
-                FieldConstants.HUB_CENTER,
-                futureRobotPose.getRotation().getMeasure(),
-                vTurretX,
-                vTurretY,
-                SuperstructureSettings.SOTM.MAX_ITERATIONS,
-                SuperstructureSettings.SOTM.TIME_TOLERANCE);
+        hubSol =
+                solveSOTM(
+                        futureTurretPose,
+                        FieldConstants.HUB_CENTER,
+                        futureRobotPose.getRotation().getMeasure(),
+                        vTurretX,
+                        vTurretY,
+                        SuperstructureSettings.SOTM.MAX_ITERATIONS,
+                        SuperstructureSettings.SOTM.TIME_TOLERANCE);
 
-        hubPose2d.setPose(Robot.isBlue() ? FieldConstants.HUB_CENTER : FieldConstants.transformToOppositeAlliance(FieldConstants.HUB_CENTER));
+        hubPose2d.setPose(
+                Robot.isBlue()
+                        ? FieldConstants.HUB_CENTER
+                        : FieldConstants.transformToOppositeAlliance(FieldConstants.HUB_CENTER));
         virtualHubPose2d.setPose(
-                (Robot.isBlue() ? hubSol.virtualPose() : FieldConstants.transformToOppositeAlliance(hubSol.virtualPose())));
-        futureTurretPose2d
-                .setPose((Robot.isBlue() ? futureTurretPose : FieldConstants.transformToOppositeAlliance(futureTurretPose)));
+                (Robot.isBlue()
+                        ? hubSol.virtualPose()
+                        : FieldConstants.transformToOppositeAlliance(hubSol.virtualPose())));
+        futureTurretPose2d.setPose(
+                (Robot.isBlue()
+                        ? futureTurretPose
+                        : FieldConstants.transformToOppositeAlliance(futureTurretPose)));
 
         // SmartDashboard.putNumber("Superstructure/SOTM/calculated turret angle",
         // hubSol.targetTurretAngle().getDegrees());
@@ -346,8 +367,11 @@ public class SOTMCalculator {
         // hubSol.flightTime());
 
         Logger.recordOutput("Superstructure/SOTM/virtual pose", virtualHubPose2d.getPose());
-        Logger.recordOutput("Superstructure/SOTM/turret dist to virtual pose",
-                futureTurretPose.getTranslation().getDistance(hubSol.virtualPose().getTranslation()));
+        Logger.recordOutput(
+                "Superstructure/SOTM/turret dist to virtual pose",
+                futureTurretPose
+                        .getTranslation()
+                        .getDistance(hubSol.virtualPose().getTranslation()));
     }
 
     public void updateFOTMSolution() {
@@ -356,17 +380,19 @@ public class SOTMCalculator {
         Pose2d ferryPose = FieldConstants.getFerryZonePose(turretPose);
 
         ChassisVelocities robotRelativeSpeeds = swerveVelocitiesSupplier.get();
-        ChassisVelocities fieldRelativeSpeeds = robotRelativeSpeeds.toFieldRelative(
-                robotPose.getRotation());
+        ChassisVelocities fieldRelativeSpeeds =
+                robotRelativeSpeeds.toFieldRelative(robotPose.getRotation());
 
         double omega = robotRelativeSpeeds.omega;
         double t = SuperstructureSettings.SOTM.UPDATE_DELAY.getAsDouble();
 
-        Pose2d futureRobotPose = robotPose.plus(
-                new Twist2d(
-                        robotRelativeSpeeds.vx * t,
-                        robotRelativeSpeeds.vy * t,
-                        omega * t).exp());
+        Pose2d futureRobotPose =
+                robotPose.plus(
+                        new Twist2d(
+                                        robotRelativeSpeeds.vx * t,
+                                        robotRelativeSpeeds.vy * t,
+                                        omega * t)
+                                .exp());
 
         Transform2d robotToTurret = turretPose.minus(robotPose);
         Pose2d futureTurretPose = futureRobotPose.transformBy(robotToTurret);
@@ -376,20 +402,26 @@ public class SOTMCalculator {
         double vTurretX = fieldRelativeSpeeds.vx - omega * r.getY();
         double vTurretY = fieldRelativeSpeeds.vy + omega * r.getX();
 
-        ferrySol = solveFOTM(
-                futureTurretPose,
-                ferryPose,
-                futureRobotPose.getRotation().getMeasure(),
-                vTurretX,
-                vTurretY,
-                SuperstructureSettings.SOTM.MAX_ITERATIONS,
-                SuperstructureSettings.SOTM.TIME_TOLERANCE);
+        ferrySol =
+                solveFOTM(
+                        futureTurretPose,
+                        ferryPose,
+                        futureRobotPose.getRotation().getMeasure(),
+                        vTurretX,
+                        vTurretY,
+                        SuperstructureSettings.SOTM.MAX_ITERATIONS,
+                        SuperstructureSettings.SOTM.TIME_TOLERANCE);
 
-        ferryPose2d.setPose(Robot.isBlue() ? ferryPose : FieldConstants.transformToOppositeAlliance(ferryPose));
+        ferryPose2d.setPose(
+                Robot.isBlue() ? ferryPose : FieldConstants.transformToOppositeAlliance(ferryPose));
         virtualFerryPose2d.setPose(
-                (Robot.isBlue() ? ferrySol.virtualPose() : FieldConstants.transformToOppositeAlliance(ferrySol.virtualPose())));
-        futureTurretPose2d
-                .setPose((Robot.isBlue() ? futureTurretPose : FieldConstants.transformToOppositeAlliance(futureTurretPose)));
+                (Robot.isBlue()
+                        ? ferrySol.virtualPose()
+                        : FieldConstants.transformToOppositeAlliance(ferrySol.virtualPose())));
+        futureTurretPose2d.setPose(
+                (Robot.isBlue()
+                        ? futureTurretPose
+                        : FieldConstants.transformToOppositeAlliance(futureTurretPose)));
 
         // SmartDashboard.putNumber("Superstructure/FOTM/calculated turret angle",
         // ferrySol.targetTurretAngle().getDegrees());
@@ -409,7 +441,7 @@ public class SOTMCalculator {
         return hubSol.targetTurretAngle();
     }
 
-    public double calculateShooterRPMSOTM() {
+    public AngularVelocity calculateShooterRPMSOTM() {
         return hubSol.targetShooterRPM();
     }
 
@@ -424,7 +456,7 @@ public class SOTMCalculator {
         return ferrySol.targetTurretAngle();
     }
 
-    public double calculateShooterRPMFOTM() {
+    public AngularVelocity calculateShooterRPMFOTM() {
         return ferrySol.targetShooterRPM();
     }
 }

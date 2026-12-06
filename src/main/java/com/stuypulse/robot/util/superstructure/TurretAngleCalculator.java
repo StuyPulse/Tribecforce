@@ -4,20 +4,24 @@
 /**************************************************************/
 package com.stuypulse.robot.util.superstructure;
 
-import com.stuypulse.robot.Robot;
-import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants;
-
 import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.Radians;
+
+import com.stuypulse.robot.Robot;
+import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants;
 
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.units.measure.Angle;
 
 public class TurretAngleCalculator {
-    private static final double MAX_ANGLE_DEGREES = TurretConstants.TurretSettings.MAX_THEORETICAL_ROTATION.in(Degrees);
-    private static final double MIN_ANGLE_DEGREES = TurretConstants.TurretSettings.MIN_THEORETICAL_ROTATION.in(Degrees);
-    private static final double RESOLUTION = TurretConstants.TurretSettings.RESOLUTION_OF_ABSOLUTE_ENCODER;
-    private static final int NUM_POINTS = (int) ((MAX_ANGLE_DEGREES - MIN_ANGLE_DEGREES) / RESOLUTION);
+    private static final double MAX_ANGLE_DEGREES =
+            TurretConstants.TurretSettings.MAX_THEORETICAL_ROTATION.in(Degrees);
+    private static final double MIN_ANGLE_DEGREES =
+            TurretConstants.TurretSettings.MIN_THEORETICAL_ROTATION.in(Degrees);
+    private static final double RESOLUTION =
+            TurretConstants.TurretSettings.RESOLUTION_OF_ABSOLUTE_ENCODER;
+    private static final int NUM_POINTS =
+            (int) ((MAX_ANGLE_DEGREES - MIN_ANGLE_DEGREES) / RESOLUTION);
     private static int leastDistanceIndex = 0;
 
     private static final double[] mechanismAngles = new double[NUM_POINTS];
@@ -38,7 +42,8 @@ public class TurretAngleCalculator {
         return values;
     }
 
-    public static Angle getAbsoluteAngle(double encoder17tValueDegrees, double encoder18tValueDegrees) {
+    public static Angle getAbsoluteAngle(
+            double encoder17tValueDegrees, double encoder18tValueDegrees) {
         double leastDistance = Double.MAX_VALUE;
         for (int i = 0; i < NUM_POINTS; i++) {
             double diff17 = Math.abs(encoder17tValueDegrees - ARRAY_17T[i]);
@@ -62,25 +67,26 @@ public class TurretAngleCalculator {
     }
 
     public static Angle getAbsoluteAngle(Angle encoder17tValue, Angle encoder18tValue) {
-        return TurretAngleCalculator.getAbsoluteAngle(encoder17tValue.in(Degrees), encoder18tValue.in(Degrees));
+        return TurretAngleCalculator.getAbsoluteAngle(
+                encoder17tValue.in(Degrees), encoder18tValue.in(Degrees));
     }
 
     public static int lowestDistanceIndex() {
         return leastDistanceIndex;
     }
 
-    public static Angle getPointAtTargetAngle(Translation2d targetTranslation, Translation2d turretTranslation, Angle robotHeading) {
+    public static Angle getPointAtTargetAngle(
+            Translation2d targetTranslation, Translation2d turretTranslation, Angle robotHeading) {
         // https://www.youtube.com/watch?v=_VuZZ9_58Wg
 
-        double yaw = Math.atan2(
+        double yaw =
+                Math.atan2(
                         targetTranslation.getY() - turretTranslation.getY(),
                         targetTranslation.getX() - turretTranslation.getX());
 
-        //calculate with doubles to avoid overhead
+        // calculate with doubles to avoid overhead
         double targetAngle =
-                Robot.isReal()
-                        ? -yaw + robotHeading.in(Radians)
-                        : yaw - robotHeading.in(Radians);
+                Robot.isReal() ? -yaw + robotHeading.in(Radians) : yaw - robotHeading.in(Radians);
 
         return Radians.of(targetAngle);
     }

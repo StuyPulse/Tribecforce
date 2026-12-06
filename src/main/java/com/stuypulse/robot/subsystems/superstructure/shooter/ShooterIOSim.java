@@ -4,4 +4,4 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.shooter;
 
-public class ShooterIOSim {}
+public class ShooterIOSim extends ShooterIOBase {}

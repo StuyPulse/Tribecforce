@@ -4,31 +4,32 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.superstructure;
 
-import com.stuypulse.robot.constants.DriverConstants;
+import static org.wpilib.units.Units.*;
+
 import com.stuypulse.robot.constants.FieldConstants;
-import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.superstructure.hood.Hood;
 import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter;
+import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterConstants;
 import com.stuypulse.robot.subsystems.superstructure.turret.Turret;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants;
+import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.TurretSettings;
 import com.stuypulse.robot.subsystems.swerve.Swerve;
 import com.stuypulse.robot.util.PeriodicSubsystem;
 import com.stuypulse.robot.util.superstructure.InterpolationCalculator;
 import com.stuypulse.robot.util.superstructure.SOTMCalculator;
 import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
 
-import static org.wpilib.units.Units.Rotations;
-
-import java.util.function.Supplier;
-
 import org.wpilib.command3.Command;
 import org.wpilib.command3.StateMachine;
 import org.wpilib.command3.StateMachine.State;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.*;
+
+import java.util.function.Supplier;
 
 public class Superstructure extends PeriodicSubsystem {
     private final Turret turret;
@@ -39,12 +40,20 @@ public class Superstructure extends PeriodicSubsystem {
     private final Supplier<ChassisVelocities> swerveVelocitySupplier;
 
     private final StateMachine stateMachine;
-    private TurretState turretState;
 
+    private TurretState turretState;
+    private final Debouncer readyToShoot;
     private final SOTMCalculator sotmCalculator;
     private final InterpolationCalculator interpolator;
 
-    public Superstructure(Turret turret, Shooter shooter, Hood hood, Swerve swerve, Supplier<Boolean> driverMovingSupplier) {
+    private ShooterState shooterState;
+
+    public Superstructure(
+            Turret turret,
+            Shooter shooter,
+            Hood hood,
+            Swerve swerve,
+            Supplier<Boolean> driverMovingSupplier) {
         this.turret = turret;
         this.shooter = shooter;
         this.hood = hood;
@@ -57,20 +66,22 @@ public class Superstructure extends PeriodicSubsystem {
         this.stateMachine = new StateMachine("SuperstructureOrchestrator");
         State idk = stateMachine.addState(Command.noRequirements(coroutine -> {}).named(""));
         stateMachine.setInitialState(idk);
+
         this.turretState = TurretState.IDLE;
-
+        this.readyToShoot = new Debouncer(
+                TurretConstants.TurretSettings.READY_TO_SHOOT_DEBOUNCE.in(Seconds),
+                DebounceType.BOTH);
         this.interpolator = new InterpolationCalculator(this::getTurretPose);
-        this.sotmCalculator = new SOTMCalculator(interpolator, hood.getHoodAngle(), shooter.getShooterRPM(),
-                this::getTurretPose, swerve::getPose, swerve::getVelocities);
-    }
+        this.sotmCalculator =
+                new SOTMCalculator(
+                        interpolator,
+                        hood.getHoodAngle(),
+                        shooter.getShooterVelocity(),
+                        this::getTurretPose,
+                        swerve::getPose,
+                        swerve::getVelocities);
 
-    private Pose2d getTurretPose() {
-        Pose2d robotPose = swervePoseSupplier.get();
-        return new Pose2d(
-                robotPose.getTranslation()
-                        .plus(TurretConstants.TurretSettings.TURRET_OFFSET.getTranslation()
-                                .rotateBy(robotPose.getRotation())),
-                robotPose.getRotation().plus(new Rotation2d(turret.getTurretAngle())));
+        this.shooterState = ShooterState.STOP;
     }
 
     public enum TurretState { // ig
@@ -84,7 +95,7 @@ public class Superstructure extends PeriodicSubsystem {
         RIGHT_CORNER("RightCorner"),
         KB("KitBot"); // kitbot shot up against hub
 
-        private String name;
+        private final String name;
 
         private TurretState(String name) {
             this.name = name;
@@ -96,35 +107,108 @@ public class Superstructure extends PeriodicSubsystem {
         }
     }
 
-    public Command commandTurretState(TurretState state) {
-        return run(coroutine -> this.turretState = state).named(getName() + "SetTurret" + state + "State");
+    private Pose2d getTurretPose() {
+        Pose2d robotPose = swervePoseSupplier.get();
+        return new Pose2d(
+                robotPose
+                        .getTranslation()
+                        .plus(
+                                TurretConstants.TurretSettings.TURRET_OFFSET
+                                        .getTranslation()
+                                        .rotateBy(robotPose.getRotation())),
+                robotPose.getRotation().plus(new Rotation2d(turret.getTurretAngle())));
     }
 
-    private Angle getTargetAngle(Pose2d target) {
-        return TurretAngleCalculator.getPointAtTargetAngle(target.getTranslation(), getTurretPose().getTranslation(),
+    public Command commandTurretState(TurretState state) {
+        return run(coroutine -> this.turretState = state)
+                .named(getName() + "SetTurret" + state + "State");
+    }
+
+    private Angle getTurretAngleToTarget(Pose2d target) {
+        return TurretAngleCalculator.getPointAtTargetAngle(
+                target.getTranslation(),
+                getTurretPose().getTranslation(),
                 swervePoseSupplier.get().getRotation().getMeasure());
+    }
+
+    public enum ShooterState {
+        STOP("Stop"),
+        MANUAL_OVERRIDE("ManualOverride"),
+        FERRY("Ferry"),
+        REVERSE("Reverse"),
+        KB("KitBot"),
+        LEFT_CORNER("LeftCorner"),
+        RIGHT_CORNER("RightCorner"),
+        INTERPOLATION("Interpolation"),
+        SOTM("SOTM"),
+        FOTM("FOTM");
+
+        private final String name;
+
+        private ShooterState(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
     }
 
     @Override
     public void periodic() {
-        turret.setDriverIsMoving(driverMovingSupplier.get());
+        Angle turretTargetAngle =
+                switch (turretState) {
+                    case ZERO -> Rotations.zero();
+                    case SCORE -> getTurretAngleToTarget(FieldConstants.HUB_CENTER);
+                    case SOTM -> sotmCalculator.calculateTurretAngleSOTM();
+                    case FOTM -> sotmCalculator.calculateTurretAngleFOTM();
+                    case FERRY ->
+                            getTurretAngleToTarget(
+                                    FieldConstants.getFerryZonePose(swervePoseSupplier.get()));
+                    case LEFT_CORNER -> TurretConstants.TurretSettings.LEFT_CORNER;
+                    case RIGHT_CORNER -> TurretConstants.TurretSettings.RIGHT_CORNER;
+                    case KB -> TurretConstants.TurretSettings.KB;
+                    default -> turret.getTurretAngle();
+                };
+        turret.runTargetPosition(
+                turretTargetAngle, driverMovingSupplier.get(), swerveVelocitySupplier.get().omega);
 
-        Angle turretTargetAngle = switch (turretState) {
-            case ZERO -> Rotations.zero();
-            case SCORE -> getTargetAngle(FieldConstants.HUB_CENTER);
-            case SOTM -> sotmCalculator.calculateTurretAngleSOTM();
-            case FOTM -> sotmCalculator.calculateTurretAngleFOTM();
-            case FERRY -> getTargetAngle(FieldConstants.getFerryZonePose(swervePoseSupplier.get()));
-            case LEFT_CORNER -> TurretConstants.TurretSettings.LEFT_CORNER;
-            case RIGHT_CORNER -> TurretConstants.TurretSettings.RIGHT_CORNER;
-            case KB -> TurretConstants.TurretSettings.KB;
-            default -> turret.getTurretAngle();
+        double error = turret.getTurretAngle().minus(turretTargetAngle).in(Rotations);
+        double tolerance = switch (turretState) {
+            case SOTM ->
+                getTurretPose()
+                        .getTranslation()
+                        .getDistance(
+                                FieldConstants.HUB_CENTER
+                                        .getTranslation()) > TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get()
+                                                ? TurretSettings.SOTM_TOLERANCE_CLOSE.get() / 360.0
+                                                : TurretSettings.SOTM_TOLERANCE_FAR.get() / 360.0;
+            case FOTM -> TurretSettings.FOTM_TOLERANCE.in(Rotations);
+            default -> TurretSettings.TOLERANCE.in(Rotations);
         };
-        turret.runTargetPosition(turretTargetAngle, swerveVelocitySupplier.get().omega);
+        boolean isReady = readyToShoot.calculate(Math.abs(error) < tolerance);
 
         // if supposed to be idle or disabled, override the previous instruction with this
         if (turretState.equals(TurretState.IDLE)) {
             turret.runTurretStop();
         }
+
+        AngularVelocity shooterTargetVelocity =
+                switch (shooterState) {
+                    case STOP -> RPM.zero();
+                    case MANUAL_OVERRIDE ->
+                            RPM.of(
+                                    ShooterConstants.ShooterSettings.Setpoints.MANUAL_OVERRIDE
+                                            .get());
+                    case FERRY -> interpolator.getInterpolatedFerryRPM();
+                    case REVERSE -> ShooterConstants.ShooterSettings.Setpoints.REVERSE;
+                    case KB -> ShooterConstants.ShooterSettings.Setpoints.KB;
+                    case LEFT_CORNER -> ShooterConstants.ShooterSettings.Setpoints.LEFT_CORNER;
+                    case RIGHT_CORNER -> ShooterConstants.ShooterSettings.Setpoints.RIGHT_CORNER;
+                    case INTERPOLATION -> interpolator.getInterpolatedShotRPM();
+                    case SOTM -> sotmCalculator.calculateShooterRPMSOTM();
+                    case FOTM -> sotmCalculator.calculateShooterRPMFOTM();
+                };
     }
 }

@@ -6,15 +6,16 @@ package com.stuypulse.robot.subsystems.superstructure.hood;
 
 import static org.wpilib.units.Units.Volts;
 
+import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodConfigs;
+import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodSettings;
+import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
+
 import org.wpilib.units.measure.Angle;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
-import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodConfigs;
-import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodSettings;
-import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 abstract class HoodIOBase implements HoodIO {
     private final LoggedTalonFX hoodMotor;
@@ -59,8 +60,7 @@ abstract class HoodIOBase implements HoodIO {
     @Override
     public void applyOutputs(HoodIOOutputs outputs) {
         switch (outputs.outputMode) {
-            case POSITION ->
-                    hoodMotor.setControl(controller.withPosition(outputs.position));
+            case POSITION -> hoodMotor.setControl(controller.withPosition(outputs.position));
 
             // positive voltage drives toward the upper stop, negative toward the lower stop
             case VOLTAGE -> {

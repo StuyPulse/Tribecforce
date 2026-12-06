@@ -91,7 +91,7 @@ public interface TurretConstants {
         }
 
         public interface slot1 {
-            double kP = 150.0; // 80 
+            double kP = 150.0; // 80
             double kI = 0.0;
             double kD = 3.0; // 10
             double kS = 0.4775;
@@ -121,15 +121,9 @@ public interface TurretConstants {
                                 TurretGains.slot0.kS, TurretGains.slot0.kV, TurretGains.slot0.kA, 2)
                         .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign, 2)
                         .withPIDConstants(
-                                TurretGains.slot1.kP,
-                                TurretGains.slot1.kI,
-                                TurretGains.slot1.kD,
-                                1)
+                                TurretGains.slot1.kP, TurretGains.slot1.kI, TurretGains.slot1.kD, 1)
                         .withFFConstants(
-                                TurretGains.slot1.kS,
-                                TurretGains.slot1.kV,
-                                TurretGains.slot1.kA,
-                                1)
+                                TurretGains.slot1.kS, TurretGains.slot1.kV, TurretGains.slot1.kA, 1)
                         .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign, 1)
                         .withSensorToMechanismRatio(TurretSettings.GEAR_RATIO_MOTOR_TO_MECH)
                         .withSoftLimits(
