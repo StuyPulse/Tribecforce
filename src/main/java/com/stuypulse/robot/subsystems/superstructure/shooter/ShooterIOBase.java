@@ -15,15 +15,14 @@ abstract class ShooterIOBase implements ShooterIO {
     private final LoggedTalonFX shooterFollowerMotor;
 
     private final VelocityTorqueCurrentFOC velocityController;
-    private final Follower followerController;
-
     protected ShooterIOBase(LoggedTalonFX shooterLeaderMotor, LoggedTalonFX shooterFollowerMotor) {
         this.shooterLeaderMotor = shooterLeaderMotor;
         this.shooterFollowerMotor = shooterFollowerMotor;
 
+        shooterFollowerMotor.setControl(new Follower(shooterLeaderMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+
         this.velocityController = new VelocityTorqueCurrentFOC(0.0);
-        this.followerController =
-                new Follower(shooterLeaderMotor.getDeviceID(), MotorAlignmentValue.Opposed);
+        new Follower(shooterLeaderMotor.getDeviceID(), MotorAlignmentValue.Opposed);
     }
 
     @Override
@@ -35,11 +34,7 @@ abstract class ShooterIOBase implements ShooterIO {
     @Override
     public void applyOutputs(ShooterIOOutputs outputs) {
         switch (outputs.outputMode) {
-            case STOP -> {
-                shooterLeaderMotor.stopMotor();
-                shooterFollowerMotor.stopMotor();
-                shooterFollowerMotor.setControl(followerController);
-            }
+            case STOP -> shooterLeaderMotor.stopMotor();
             case VELOCITY ->
                     shooterLeaderMotor.setControl(
                             velocityController.withVelocity(outputs.targetVelocity));

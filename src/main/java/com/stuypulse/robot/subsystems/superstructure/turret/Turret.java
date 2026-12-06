@@ -105,8 +105,6 @@ public class Turret extends PeriodicSubsystem {
         return readyToShoot.calculate(Math.abs(error) < toleranceRotations);
     }
 
-    // OUTPUT MANAGEMENT - HELPERS
-
     // helper function to get delta degrees between target & current, aware of range
     private double getDelta(double targetDegrees, double currentDegrees) {
         double delta = (targetDegrees - currentDegrees) % 360;
@@ -127,7 +125,8 @@ public class Turret extends PeriodicSubsystem {
         return delta;
     }
 
-    // MANAGERS FOR SUPERSTRUCTURE
+    // IO SETTERS
+
     public void runTurretStop() {
         this.outputs.outputMode = TurretOutputMode.STOP;
     }
@@ -175,6 +174,8 @@ public class Turret extends PeriodicSubsystem {
 
         outputs.feedForward = Volts.of(omegaFF + translationFF);
     }
+
+    // IO
 
     @Override
     public void periodic() {
