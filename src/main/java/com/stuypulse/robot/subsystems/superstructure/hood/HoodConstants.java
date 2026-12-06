@@ -4,11 +4,22 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.hood;
 
+import static org.wpilib.units.Units.Amps;
 import static org.wpilib.units.Units.Degrees;
+import static org.wpilib.units.Units.Kilograms;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.Radians;
 import static org.wpilib.units.Units.Rotations;
+import static org.wpilib.units.Units.Seconds;
+import static org.wpilib.units.Units.Volts;
 
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.Mass;
+import org.wpilib.units.measure.Time;
+import org.wpilib.units.measure.Voltage;
 
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -34,7 +45,7 @@ public interface HoodConstants {
          */
         double GEAR_RATIO = 125.4;
         double ENCODER_TO_MECH = 11.0;
-        double HOOD_HOMING_VOLTAGE = 0.5;
+        Voltage HOOD_HOMING_VOLTAGE = Volts.of(0.5);
 
         Angle ENCODER_OFFSET = Rotations.of(0.795);
 
@@ -44,8 +55,19 @@ public interface HoodConstants {
         Angle FORWARD_SOFT_LIMIT = MAX_FROM_HORIZON.minus(SOFT_LIMIT);
         Angle REVERSE_SOFT_LIMIT = MIN_FROM_HORIZON.plus(SOFT_LIMIT);
 
-        double STALL_CURRENT_LIMIT = 0.55;
-        double STALL_DEBOUNCE = 0.5;
+        Current STALL_CURRENT_LIMIT = Amps.of(0.55);
+        Time STALL_DEBOUNCE = Seconds.of(0.5);
+
+        Angle HOOD_TOLERANCE = Degrees.of(0.5);
+        Angle HOOD_SOTM_TOLERANCE = Degrees.of(2.0);
+        Time HOOD_AT_TOLERANCE_DEBOUNCE = Seconds.of(0.05);
+
+        // for sim
+        Distance HOOD_ARM_LENGTH = Meters.of(0.3);
+        Distance MIN_HEIGHT = HOOD_ARM_LENGTH.times(Math.sin(MIN_FROM_HORIZON.in(Radians)));
+        Distance MAX_HEIGHT = HOOD_ARM_LENGTH.times(Math.sin(MAX_FROM_HORIZON.in(Radians)));
+        Distance DRUM_RADIUS = Meters.of(0.01);
+        Mass HOOD_MASS = Kilograms.of(1.0);
 
         public interface Angles {
             LoggedNetworkNumber MANUAL_OVERRIDE = new LoggedNetworkNumber(
@@ -88,5 +110,10 @@ public interface HoodConstants {
                 .withSensorDirection(SensorDirectionValue.CounterClockwise_Positive)
                 .withAbsoluteSensorDiscontinuityPoint(1.0)
                 .withMagnetOffset(HoodSettings.ENCODER_OFFSET);
+    }
+
+    interface HoodPorts {
+        int MOTOR = 45;
+        int THROUGHBORE_ENCODER = 44;
     }
 }
