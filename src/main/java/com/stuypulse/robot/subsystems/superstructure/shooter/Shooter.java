@@ -28,7 +28,7 @@ public class Shooter extends PeriodicSubsystem {
     private final Debouncer currentlyShooting;
     private final Debouncer readyToShoot;
 
-    @AutoLogOutput(key = "States/Shooter")
+    @AutoLogOutput(key = "Superstructure/Shooter/State")
     private ShooterState state;
 
     public Shooter(ShooterIO io) {

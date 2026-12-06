@@ -24,7 +24,7 @@ public class Hood extends PeriodicSubsystem {
     private final HoodIOInputsAutoLogged inputs;
     private final HoodIOOutputs outputs;
 
-    @AutoLogOutput(key = "States/Hood")
+    @AutoLogOutput(key = "Superstructure/Hood/State")
     private HoodState state;
 
     private final Debouncer hoodStallingDebouncer;

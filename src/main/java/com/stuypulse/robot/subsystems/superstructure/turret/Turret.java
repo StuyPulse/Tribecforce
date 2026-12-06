@@ -32,7 +32,7 @@ public class Turret extends PeriodicSubsystem {
     private boolean isWrapping;
     private final Debouncer readyToShoot;
 
-    @AutoLogOutput(key = "States/Turret")
+    @AutoLogOutput(key = "Superstructure/Turret/State")
     private TurretState state;
 
     public Turret(TurretIO io) {
