@@ -6,9 +6,13 @@ package com.stuypulse.robot.subsystems.superstructure;
 
 import static org.wpilib.units.Units.*;
 
+import com.stuypulse.robot.Robot;
 import com.stuypulse.robot.constants.FieldConstants;
+import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.superstructure.hood.Hood;
 import com.stuypulse.robot.subsystems.superstructure.hood.Hood.HoodState;
+import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodSettings;
+import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodSettings.Angles;
 import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter;
 import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterConstants.ShooterSettings;
 import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter.ShooterState;
@@ -18,6 +22,7 @@ import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.TurretSettings;
 import com.stuypulse.robot.subsystems.swerve.Swerve;
 import com.stuypulse.robot.util.PeriodicSubsystem;
+import com.stuypulse.robot.util.superstructure.ConstraintCalculator;
 import com.stuypulse.robot.util.superstructure.InterpolationCalculator;
 import com.stuypulse.robot.util.superstructure.SOTMCalculator;
 import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
@@ -47,6 +52,7 @@ public class Superstructure extends PeriodicSubsystem {
 
     private final SOTMCalculator sotmCalculator;
     private final InterpolationCalculator interpolator;
+    private final ConstraintCalculator constraintCalculator;
 
     public Superstructure(
             Turret turret,
@@ -74,6 +80,9 @@ public class Superstructure extends PeriodicSubsystem {
             }).named("SuperstructureSetState" + superstructureState));
             superstructureMachineStates.put(superstructureState, stateMachineState);
         }
+        this.configureStateMachine(swerve);
+
+
         this.interpolator = new InterpolationCalculator(this::getTurretPose);
         this.sotmCalculator = new SOTMCalculator(
                 interpolator,
@@ -82,6 +91,7 @@ public class Superstructure extends PeriodicSubsystem {
                 this::getTurretPose,
                 swerve::getPose,
                 swerve::getVelocities);
+        this.constraintCalculator = new ConstraintCalculator(this::getTurretPose, swervePoseSupplier);
     }
 
     // STATE
@@ -130,8 +140,11 @@ public class Superstructure extends PeriodicSubsystem {
         }
     }
 
-    // TURRET
+    private void configureStateMachine(Swerve swerve) {
+        superstructureMachineStates.get(SuperstructureState.SOTM).switchTo(superstructureMachineStates.get(SuperstructureState.STOW)).when(() -> constraintCalculator.isOutsideAllianceZone() && Robot.isAutonomous());
+    }
 
+    // TURRET
     private Pose2d getTurretPose() {
         Pose2d robotPose = swervePoseSupplier.get();
         return new Pose2d(
@@ -204,6 +217,40 @@ public class Superstructure extends PeriodicSubsystem {
         shooter.runTargetVelocity(shooterTargetVelocity);
         if (shooter.getState().equals(ShooterState.STOP)) {
             shooter.runShooterStop();
+        }
+
+        // HOOD
+        switch (hood.getState()) {
+            case STOW -> hood.runHoodPosition(Angles.STOW);
+            case FERRY -> hood.runHoodPosition(interpolator.getInterpolatedFerryAngle());
+            case MANUAL_OVERRIDE -> hood.runHoodPosition(Degrees.of(Angles.MANUAL_OVERRIDE.get()));
+            case KB -> hood.runHoodPosition(Angles.KB);
+            case LEFT_CORNER -> hood.runHoodPosition(Angles.LEFT_CORNER);
+            case RIGHT_CORNER -> hood.runHoodPosition(Angles.RIGHT_CORNER);
+            case INTERPOLATION ->
+                    hood.runHoodPosition(interpolator.getInterpolatedShotAngle());
+            case SOTM -> hood.runHoodPosition(sotmCalculator.calculateHoodAngleSOTM());
+            case FOTM -> hood.runHoodPosition(sotmCalculator.calculateHoodAngleFOTM());
+            case IDLE -> hood.runHoodStop();
+            case HOMING_UPPER -> {
+                if (hood.isStalling()) {
+                    hood.seedHoodPosition(HoodSettings.MAX_FROM_HORIZON);
+                    hood.setState(HoodState.STOW);
+                } else {
+                    hood.runHoodVoltage(HoodSettings.HOOD_HOMING_VOLTAGE);
+                }
+            }
+            case HOMING_LOWER -> {
+                if (hood.isStalling()) {
+                    hood.seedHoodPosition(HoodSettings.MIN_FROM_HORIZON);
+                    hood.setState(HoodState.STOW);
+                } else {
+                    hood.runHoodVoltage(HoodSettings.HOOD_HOMING_VOLTAGE.unaryMinus());
+                }
+            }
+        }
+        if (!GlobalSettings.EnabledSubsystems.HOOD.get()) {
+            hood.runHoodStop();
         }
     }
 }

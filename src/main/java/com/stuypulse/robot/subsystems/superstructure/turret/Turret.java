@@ -17,8 +17,6 @@ import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.filter.Debouncer.DebounceType;
 import org.wpilib.units.measure.Angle;
-import org.wpilib.util.option.Option;
-
 import org.littletonrobotics.junction.Logger;
 
 public class Turret extends PeriodicSubsystem {
@@ -98,10 +96,6 @@ public class Turret extends PeriodicSubsystem {
 
     // OUTPUT MANAGEMENT - HELPERS
 
-    private void seedTurretAngle(Angle angle) {
-        this.outputs.turretSeedAngle = Option.some(angle); // getVectorSpaceAngle()
-    }
-
     // helper function to get delta degrees between target & current, aware of range
     private double getDelta(double targetDegrees, double currentDegrees) {
         double delta = (targetDegrees - currentDegrees) % 360;
@@ -176,7 +170,8 @@ public class Turret extends PeriodicSubsystem {
         io.readInputs(inputs);
         Logger.processInputs(getName(), inputs);
         if (!hasUsedAbsoluteEncoder) {
-            seedTurretAngle(getVectorSpaceAngle());
+            io.seedTurretAngle(getVectorSpaceAngle());
+            hasUsedAbsoluteEncoder = true;
         }
     }
 

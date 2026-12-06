@@ -10,9 +10,6 @@ import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.Turr
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 import org.wpilib.units.measure.Angle;
-import org.wpilib.util.option.Option;
-import org.wpilib.util.option.Some;
-
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -88,9 +85,10 @@ abstract class TurretIOBase implements TurretIO {
                                     .withSlot(outputs.slot)
                                     .withFeedForward(outputs.feedForward));
         }
-        if (outputs.turretSeedAngle instanceof Some(Angle seedRotation)) {
-            turretMotor.setPosition(seedRotation);
-            outputs.turretSeedAngle = Option.none();
-        }
+    }
+
+    @Override
+    public void seedTurretAngle(Angle angle) {
+        this.turretMotor.setPosition(angle);
     }
 }

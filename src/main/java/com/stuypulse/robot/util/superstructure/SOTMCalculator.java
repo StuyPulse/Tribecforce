@@ -222,11 +222,11 @@ public class SOTMCalculator {
             sol = newSol;
         }
 
-        if (virtualPose.getY() >= FieldConstants.FIELD_LAYOUT.width) {
+        if (virtualPose.getY() >= FieldConstants.FIELD_LAYOUT.getFieldWidth()) {
             virtualPose =
                     new Pose2d(
                             virtualPose.getX(),
-                            FieldConstants.FIELD_LAYOUT.width,
+                            FieldConstants.FIELD_LAYOUT.getFieldWidth(),
                             virtualPose.getRotation());
         } else if (virtualPose.getY() <= 0) {
             virtualPose = new Pose2d(virtualPose.getX(), 0, virtualPose.getRotation());
