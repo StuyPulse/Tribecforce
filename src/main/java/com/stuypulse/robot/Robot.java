@@ -12,6 +12,14 @@ import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.generated.BuildConstants;
 import com.stuypulse.robot.opmodes.AutonOpMode;
 import com.stuypulse.robot.opmodes.sysid.SwerveDriveSysId;
+import com.stuypulse.robot.subsystems.handoff.Handoff;
+import com.stuypulse.robot.subsystems.handoff.HandoffIO;
+import com.stuypulse.robot.subsystems.handoff.HandoffIOReal;
+import com.stuypulse.robot.subsystems.handoff.HandoffIOSim;
+import com.stuypulse.robot.subsystems.spindexer.Spindexer;
+import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
+import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
+import com.stuypulse.robot.subsystems.spindexer.SpindexerIOSim;
 import com.stuypulse.robot.subsystems.leds.LED;
 import com.stuypulse.robot.subsystems.leds.LEDIO;
 import com.stuypulse.robot.subsystems.leds.LEDIOReal;
@@ -32,6 +40,7 @@ import com.stuypulse.robot.subsystems.vision.VisionIOLimelight;
 import com.stuypulse.robot.subsystems.vision.VisionIOPhoton;
 import com.stuypulse.robot.subsystems.vision.VisionIOPhotonSim;
 import com.stuypulse.robot.util.PeriodicSubsystem;
+import com.stuypulse.robot.util.robotsimulation.BatterySimulation;
 
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandGamepad;
@@ -89,7 +98,10 @@ public class Robot extends LoggedOpModeRobot {
             new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic controller
     public final Swerve swerve;
     public final Vision vision;
+    public final Handoff handoff;
+    public final Spindexer spindexer;
     public final LED leds;
+
     public final Scheduler defaultScheduler;
 
     public Robot() {
@@ -115,6 +127,9 @@ public class Robot extends LoggedOpModeRobot {
                                     : new VisionIOPhoton(
                                             camera.getName(), camera.getRobotToCamera()));
                 }
+
+                handoff = new Handoff(new HandoffIOReal());
+                spindexer = new Spindexer(new SpindexerIOReal());
                 vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
                 leds = new LED(new LEDIOReal(), vision::isCameraDead);
             }
@@ -133,6 +148,9 @@ public class Robot extends LoggedOpModeRobot {
                             new VisionIOPhotonSim(
                                     camera.getName(), camera.getRobotToCamera(), swerve::getPose));
                 }
+
+                handoff = new Handoff(new HandoffIOSim());
+                spindexer = new Spindexer(new SpindexerIOSim());
                 vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
                 leds = new LED(new LEDIOSim(), vision::isCameraDead);
             }
@@ -148,6 +166,9 @@ public class Robot extends LoggedOpModeRobot {
                 for (Camera camera : Camera.values()) {
                     visionIOMap.put(camera, new VisionIO() {});
                 }
+
+                handoff = new Handoff(new HandoffIO() {});
+                spindexer = new Spindexer(new SpindexerIO() {});
                 vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
                 leds = new LED(new LEDIO() {}, vision::isCameraDead);
             }
@@ -265,5 +286,10 @@ public class Robot extends LoggedOpModeRobot {
     public void robotPeriodic() {
         defaultScheduler.run();
         PeriodicSubsystem.runAllPeriodicAfterScheduler();
+    }
+    
+    @Override
+    public void simulationPeriodic() {
+        BatterySimulation.updateBatterySim();
     }
 }
