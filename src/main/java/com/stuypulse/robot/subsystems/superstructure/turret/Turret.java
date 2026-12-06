@@ -6,7 +6,7 @@ package com.stuypulse.robot.subsystems.superstructure.turret;
 
 import static org.wpilib.units.Units.*;
 
-import com.stuypulse.robot.constants.DriverConstants;
+import com.stuypulse.robot.constants.FieldConstants;
 import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.superstructure.Superstructure.TurretState;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.TurretGains;
@@ -18,9 +18,8 @@ import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
 
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.filter.Debouncer.DebounceType;
-import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.util.option.Option;
 
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -70,13 +69,25 @@ public class Turret extends PeriodicSubsystem {
     }
 
     // OUTPUT MANAGEMENT - HELPERS
-    private void runTurretPosition(Angle position) {
-        this.outputs.outputMode = TurretOutputMode.POSITION;
-        this.outputs.targetPosition = position;
-    }
 
     private void seedTurretAngle(Angle angle) {
         this.outputs.turretSeedAngle = Option.some(angle); // getVectorSpaceAngle()
+    }
+
+    public boolean turretReadyToShoot(Pose2d turretPose) {
+        double error = inputs.turretMotorInputs.position.minus(outputs.targetPosition).in(Rotations);
+
+        double tolerance = switch (state) {
+            case SOTM -> 
+                turretPose.getTranslation().getDistance(FieldConstants.HUB_CENTER.getTranslation()) > 
+                TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get() ?
+                TurretSettings.SOTM_TOLERANCE_CLOSE.get() / 360.0 :
+                TurretSettings.SOTM_TOLERANCE_FAR.get() / 360.0;
+            case FOTM -> TurretSettings.FOTM_TOLERANCE.in(Rotations);
+            default  -> TurretSettings.TOLERANCE.in(Rotations);
+        };
+
+        return readyToShoot.calculate(Math.abs(error) < tolerance);
     }
 
     // helper function to get delta degrees between target & current, aware of range
@@ -104,8 +115,9 @@ public class Turret extends PeriodicSubsystem {
         this.outputs.outputMode = TurretOutputMode.STOP;
     }
 
-    public void runTargetAngle(Angle scoringAngle, double swerveAngularVelocityRadiansPerSecond) {
-        this.runTurretPosition(scoringAngle);
+    public void runTargetPosition(Angle targetPosition, double swerveAngularVelocityRadiansPerSecond) {
+        this.outputs.outputMode = TurretOutputMode.POSITION;
+        this.outputs.targetPosition = targetPosition;
 
         double currentAngleDeg = inputs.turretMotorInputs.position.in(Degrees);
         double deltaDeg = getDelta(outputs.targetPosition.in(Degrees), currentAngleDeg);

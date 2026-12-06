@@ -120,7 +120,7 @@ public class Superstructure extends PeriodicSubsystem {
             case KB -> TurretConstants.TurretSettings.KB;
             default -> turret.getTurretAngle();
         };
-        turret.runTargetAngle(turretTargetAngle, swerveVelocitySupplier.get().omega);
+        turret.runTargetPosition(turretTargetAngle, swerveVelocitySupplier.get().omega);
 
         // if supposed to be idle or disabled, override the previous instruction with this
         if (turretState.equals(TurretState.IDLE)) {
