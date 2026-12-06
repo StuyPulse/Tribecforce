@@ -52,7 +52,7 @@ public class VisionIOPhoton implements VisionIO {
                                 Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
             } else {
                 inputs.latestTargetObservation =
-                        new TargetObservation(new Rotation2d(), new Rotation2d());
+                        new TargetObservation(Rotation2d.ZERO, Rotation2d.ZERO);
             }
 
             // Add pose observation
