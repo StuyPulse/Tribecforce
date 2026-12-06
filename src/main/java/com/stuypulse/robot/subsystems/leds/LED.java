@@ -4,6 +4,7 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.leds;
 
+import com.stuypulse.robot.Robot;
 import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.leds.LEDConstants.LEDSettings;
 import com.stuypulse.robot.subsystems.leds.LEDIO.LEDIOOutputs;
@@ -16,7 +17,9 @@ import org.wpilib.util.Color;
 
 import com.ctre.phoenix6.signals.RGBWColor;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.function.IntSupplier;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -129,7 +132,60 @@ public class LED extends PeriodicSubsystem {
         }
     }
 
-    public Command setLEDState(LEDState state) {
+    public Command applyState(LEDState state) {
         return run(c -> setState(state)).named("Set LED State");
+    }
+
+    /** TODO: add intake, superstructure, and turret state suppliers when they are implemented */
+    public Command defaultCommand(
+            BooleanSupplier isUnderTrench,
+            BooleanSupplier isTurretWrapping,
+            IntSupplier maxTagCount) {
+        return runRepeatedly(
+                        () -> {
+                            if (Robot.isDisabled()) {
+                                if (maxTagCount.getAsInt()
+                                        >= LEDSettings.DESIRED_TAGS_WHEN_DISABLED) {
+                                    setState(LEDState.DISABLED_ALIGNED);
+                                } else {
+                                    setState(LEDState.DISABLED);
+                                }
+                                return;
+                            }
+
+                            if (isUnderTrench.getAsBoolean()) {
+                                setState(LEDState.PASSING_TRENCH);
+                            } else if (isTurretWrapping.getAsBoolean()) {
+                                setState(LEDState.TURRET_WRAPPING);
+                            } // else if (superstructure.getState() ==
+                            // SuperstructureState.LEFT_CORNER) {
+                            //    leds.changeState(LedState.LEFT_CORNER);
+                            // }
+                            // else if (superstructure.getState() ==
+                            // SuperstructureState.RIGHT_CORNER) {
+                            //    leds.changeState(LedState.RIGHT_CORNER);
+                            // }
+                            // else if (superstructure.getState() == SuperstructureState.KB) {
+                            //    leds.changeState(LedState.KB_DISTANCE);
+                            // }
+                            // else if (superstructure.getState() == SuperstructureState.SOTM) {
+                            //    leds.changeState(LedState.SOTM_ON);
+                            // }
+                            // else if (superstructure.getState() == SuperstructureState.FOTM) {
+                            //    leds.changeState(LedState.FOTM_ON);
+                            // }
+                            // // else if (superstructure.getState() == SuperstructureState.STOW) {
+                            // //     leds.changeState(LedState.RESET);
+                            // // }
+                            // else if (intake.getPivotState() == PivotState.STOW) {
+                            //    leds.changeState(LedState.INTAKE_STOW);
+                            // }
+                            // else if (intake.getPivotState() == PivotState.DEPLOY) {
+                            //    leds.changeState(LedState.INTAKE_DEPLOYED);
+                            // }
+
+                        })
+                .withPriority(Command.LOWEST_PRIORITY)
+                .named("LED Default Command");
     }
 }
