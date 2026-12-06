@@ -16,6 +16,10 @@ import com.stuypulse.robot.subsystems.handoff.Handoff;
 import com.stuypulse.robot.subsystems.handoff.HandoffIO;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOReal;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOSim;
+import com.stuypulse.robot.subsystems.leds.LED;
+import com.stuypulse.robot.subsystems.leds.LEDIO;
+import com.stuypulse.robot.subsystems.leds.LEDIOReal;
+import com.stuypulse.robot.subsystems.leds.LEDIOSim;
 import com.stuypulse.robot.subsystems.spindexer.Spindexer;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
@@ -96,6 +100,7 @@ public class Robot extends LoggedOpModeRobot {
     public final Vision vision;
     public final Handoff handoff;
     public final Spindexer spindexer;
+    public final LED leds;
 
     public final Scheduler defaultScheduler;
 
@@ -125,6 +130,8 @@ public class Robot extends LoggedOpModeRobot {
 
                 handoff = new Handoff(new HandoffIOReal());
                 spindexer = new Spindexer(new SpindexerIOReal());
+                vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
+                leds = new LED(new LEDIOReal(), vision::isCameraDead);
             }
 
             case SIM -> {
@@ -144,6 +151,8 @@ public class Robot extends LoggedOpModeRobot {
 
                 handoff = new Handoff(new HandoffIOSim());
                 spindexer = new Spindexer(new SpindexerIOSim());
+                vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
+                leds = new LED(new LEDIOSim(), vision::isCameraDead);
             }
 
             default -> {
@@ -160,9 +169,10 @@ public class Robot extends LoggedOpModeRobot {
 
                 handoff = new Handoff(new HandoffIO() {});
                 spindexer = new Spindexer(new SpindexerIO() {});
+                vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
+                leds = new LED(new LEDIO() {}, vision::isCameraDead);
             }
         }
-        vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
 
         configureDefaultCommands();
         configureButtonBindings();
@@ -277,7 +287,7 @@ public class Robot extends LoggedOpModeRobot {
         defaultScheduler.run();
         PeriodicSubsystem.runAllPeriodicAfterScheduler();
     }
-    
+
     @Override
     public void simulationPeriodic() {
         BatterySimulation.updateBatterySim();

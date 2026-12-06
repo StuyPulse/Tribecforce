@@ -7,7 +7,6 @@ package com.stuypulse.robot.subsystems.handoff;
 import static org.wpilib.units.Units.KilogramSquareMeters;
 
 import com.stuypulse.robot.constants.GlobalSettings;
-import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceConfigs;
 import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceIds;
 import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffSettings;
 import com.stuypulse.robot.util.talonfx.sim.SystemSim;
@@ -43,7 +42,7 @@ public class HandoffIOSim extends HandoffIOBase {
 
         super(handoffLeaderMotor, handoffFollowerMotor);
         handoffFollowerMotor.linkToReference(handoffLeaderMotor);
-        
+
         this.handoffSim = handoffSim;
         this.handoffLeaderMotor = handoffLeaderMotor;
         this.handoffFollowerMotor = handoffFollowerMotor;

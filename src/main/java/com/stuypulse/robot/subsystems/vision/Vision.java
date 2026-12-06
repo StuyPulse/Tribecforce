@@ -88,6 +88,16 @@ public class Vision extends PeriodicSubsystem {
         return inputs.get(camera).latestTargetObservation.tx();
     }
 
+    /**
+     * Returns whether a camera is connected and healthy.
+     *
+     * @param camera The camera to check
+     * @return true, if connected; false otherwise
+     */
+    public boolean isCameraDead(Camera camera) {
+        return !inputs.get(camera).connected;
+    }
+
     public Optional<Integer> getPipeline() {
         Iterator<VisionIOInputsAutoLogged> iterator = inputs.values().iterator();
         return iterator.hasNext() ? Optional.of(iterator.next().currentPipeline) : Optional.empty();

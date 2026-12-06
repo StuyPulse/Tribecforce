@@ -4,6 +4,8 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.vision;
 
+import static org.wpilib.units.Units.Degrees;
+import static org.wpilib.units.Units.Inches;
 import static org.wpilib.units.Units.Seconds;
 
 import org.wpilib.math.geometry.Rotation3d;
@@ -47,7 +49,34 @@ public interface VisionConstants {
      * </code>
      */
     public enum Camera {
-        ;
+        RIGHT(
+                "limelight-right",
+                new Transform3d(
+                        Inches.of(-9.149),
+                        Inches.of(15.080),
+                        Inches.of(8.088),
+                        new Rotation3d(Degrees.of(180), Degrees.of(28.0), Degrees.of(-80.203885))),
+                1.0,
+                CameraType.LIMELIGHT),
+        LEFT(
+                "limelight-left",
+                new Transform3d(
+                        Inches.of(-2.490),
+                        Inches.of(-14.8620),
+                        Inches.of(5.676),
+                        new Rotation3d(Degrees.of(0), Degrees.of(14.955812), Degrees.of(71.5))),
+                1.0,
+                CameraType.LIMELIGHT),
+        BACK(
+                "limelight-back",
+                new Transform3d(
+                        Inches.of(-10.676),
+                        Inches.of(-12.969),
+                        Inches.of(8.753),
+                        new Rotation3d(Degrees.of(0), Degrees.of(27.875), Degrees.of(185.155825))),
+                1.0,
+                CameraType.LIMELIGHT);
+
         private final String name;
         private final Transform3d robotToCamera;
         private final double stdDevFactor;
