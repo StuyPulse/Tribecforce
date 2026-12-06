@@ -4,11 +4,17 @@
 /**************************************************************/
 package com.stuypulse.robot.constants;
 
+import org.wpilib.hardware.bus.CANPort;
+
+import com.ctre.phoenix6.CANBus;
+
 /**
  * This file contains the different hardware ports of hardware not belonging to a particular
  * subsystem.
  */
 public interface GlobalPorts {
+    CANBus SYSTEMCORE = new CANBus(CANPort.CAN_S0);
+
     public interface Gamepad {
         int DRIVER = 0;
         int OPERATOR = 1;

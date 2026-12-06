@@ -93,10 +93,6 @@ public class LoggedTalonFX extends TalonFX {
         velocity = getVelocity();
     }
 
-    public LoggedTalonFX(int deviceId) {
-        this(deviceId, new CANBus());
-    }
-
     /**
      * Adds a status signal to be logged and replayed.
      *

@@ -16,6 +16,10 @@ import com.stuypulse.robot.subsystems.handoff.Handoff;
 import com.stuypulse.robot.subsystems.handoff.HandoffIO;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOReal;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOSim;
+import com.stuypulse.robot.subsystems.spindexer.Spindexer;
+import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
+import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
+import com.stuypulse.robot.subsystems.spindexer.SpindexerIOSim;
 import com.stuypulse.robot.subsystems.swerve.GyroIO;
 import com.stuypulse.robot.subsystems.swerve.GyroIOPigeon2;
 import com.stuypulse.robot.subsystems.swerve.ModuleIO;
@@ -90,6 +94,8 @@ public class Robot extends LoggedOpModeRobot {
     public final Swerve swerve;
     public final Vision vision;
     public final Handoff handoff;
+    public final Spindexer spindexer;
+
     public final Scheduler defaultScheduler;
 
     public Robot() {
@@ -117,6 +123,7 @@ public class Robot extends LoggedOpModeRobot {
                 }
 
                 handoff = new Handoff(new HandoffIOReal());
+                spindexer = new Spindexer(new SpindexerIOReal());
             }
 
             case SIM -> {
@@ -135,6 +142,7 @@ public class Robot extends LoggedOpModeRobot {
                 }
 
                 handoff = new Handoff(new HandoffIOSim());
+                spindexer = new Spindexer(new SpindexerIOSim());
             }
 
             default -> {
@@ -150,6 +158,7 @@ public class Robot extends LoggedOpModeRobot {
                 }
 
                 handoff = new Handoff(new HandoffIO() {});
+                spindexer = new Spindexer(new SpindexerIO() {});
             }
         }
         vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
