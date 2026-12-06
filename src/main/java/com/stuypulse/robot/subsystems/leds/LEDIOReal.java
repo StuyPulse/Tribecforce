@@ -20,15 +20,15 @@ import com.ctre.phoenix6.hardware.CANdle;
 import java.util.function.BooleanSupplier;
 
 public class LEDIOReal implements LEDIO {
-    private CANdle leds;
+    protected final CANdle leds;
 
-    private BooleanSupplier isConnected;
-    private StatusSignal<Voltage> supplyVoltage;
-    private StatusSignal<Voltage> fiveVRailVoltage;
-    private StatusSignal<Current> outputCurrent;
-    private StatusSignal<Temperature> LEDTemperature;
-    private StatusSignal<Boolean> hardwareFault;
-    private StatusSignal<Boolean> underVoltageFault;
+    private final BooleanSupplier isConnected;
+    private final StatusSignal<Voltage> supplyVoltage;
+    private final StatusSignal<Voltage> fiveVRailVoltage;
+    private final StatusSignal<Current> outputCurrent;
+    private final StatusSignal<Temperature> LEDTemperature;
+    private final StatusSignal<Boolean> hardwareFault;
+    private final StatusSignal<Boolean> underVoltageFault;
 
     public LEDIOReal() {
         this.leds = new CANdle(LEDDeviceIds.CANDLE_PORT, new CANBus());

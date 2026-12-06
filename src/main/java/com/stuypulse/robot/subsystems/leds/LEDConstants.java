@@ -4,9 +4,16 @@
 /**************************************************************/
 package com.stuypulse.robot.subsystems.leds;
 
+import static org.wpilib.units.Units.Celsius;
 import static org.wpilib.units.Units.Feet;
+import static org.wpilib.units.Units.Milliamps;
+import static org.wpilib.units.Units.Millivolts;
+import static org.wpilib.units.Units.Volts;
 
+import org.wpilib.units.measure.Current;
 import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.Temperature;
+import org.wpilib.units.measure.Voltage;
 import org.wpilib.util.Color;
 
 import com.ctre.phoenix6.configs.CANdleConfiguration;
@@ -95,6 +102,35 @@ public interface LEDConstants {
         int DESIRED_TAGS_WHEN_DISABLED = 2;
 
         Distance APRIL_TAG_DISTANCE_THRESHOLD = Feet.of(2);
+    }
+
+    interface LEDSimulation {
+        /** ~20mA per RGBW channel at 255 */
+        Current CURRENT_PER_CHANNEL = Milliamps.of(20);
+
+        /** ~20mA idle current draw */
+        Current IDLE_CURRENT = Milliamps.of(20);
+
+        Temperature ROOM_TEMPERATURE = Celsius.of(22.0);
+
+        Voltage NOMINAL_FIVE_V_RAIL = Volts.of(5.05);
+
+        /**
+         * Rail droop in volts per amp. Used to calculate voltage drop based on the total current.
+         */
+        Voltage RAIL_DROOP = Millivolts.of(40);
+
+        /**
+         * Thermal heating coefficient in degrees Celsius per amp squared. Used to calculate
+         * temperature rise based on the total current.
+         */
+        Temperature THERMAL_HEATING_COEFF = Celsius.of(0.15);
+
+        /**
+         * Thermal cooling coefficient in degrees Celsius per amp squared. Used to calculate
+         * temperature drop based on the total current.
+         */
+        Temperature THERMAL_COOLING_COEFF = Celsius.of(0.05);
     }
 
     interface LEDDeviceConfigs {

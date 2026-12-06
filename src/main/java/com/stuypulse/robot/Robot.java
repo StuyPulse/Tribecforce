@@ -16,14 +16,14 @@ import com.stuypulse.robot.subsystems.handoff.Handoff;
 import com.stuypulse.robot.subsystems.handoff.HandoffIO;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOReal;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOSim;
-import com.stuypulse.robot.subsystems.spindexer.Spindexer;
-import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
-import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
-import com.stuypulse.robot.subsystems.spindexer.SpindexerIOSim;
 import com.stuypulse.robot.subsystems.leds.LED;
 import com.stuypulse.robot.subsystems.leds.LEDIO;
 import com.stuypulse.robot.subsystems.leds.LEDIOReal;
 import com.stuypulse.robot.subsystems.leds.LEDIOSim;
+import com.stuypulse.robot.subsystems.spindexer.Spindexer;
+import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
+import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
+import com.stuypulse.robot.subsystems.spindexer.SpindexerIOSim;
 import com.stuypulse.robot.subsystems.swerve.GyroIO;
 import com.stuypulse.robot.subsystems.swerve.GyroIOPigeon2;
 import com.stuypulse.robot.subsystems.swerve.ModuleIO;
@@ -287,7 +287,7 @@ public class Robot extends LoggedOpModeRobot {
         defaultScheduler.run();
         PeriodicSubsystem.runAllPeriodicAfterScheduler();
     }
-    
+
     @Override
     public void simulationPeriodic() {
         BatterySimulation.updateBatterySim();
