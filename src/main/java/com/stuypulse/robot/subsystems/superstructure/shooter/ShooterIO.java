@@ -11,6 +11,7 @@ import com.stuypulse.robot.util.talonfx.logged.TalonFXInputs;
 import org.wpilib.units.measure.AngularVelocity;
 
 import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.AutoLogOutput;
 
 public interface ShooterIO {
     @AutoLog
@@ -25,7 +26,9 @@ public interface ShooterIO {
     }
 
     class ShooterIOOutputs {
+        @AutoLogOutput(key = "Superstructure/Shooter/Output Mode")
         ShooterIOOutputMode outputMode = ShooterIOOutputMode.STOP;
+        @AutoLogOutput(key = "Superstructure/Shooter/Target Velocity")
         AngularVelocity targetVelocity = RPM.zero();
     }
 

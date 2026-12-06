@@ -30,8 +30,6 @@ public class Hood extends PeriodicSubsystem {
     private final Debouncer hoodStallingDebouncer;
     private final Debouncer hoodAtToleranceDebouncer;
 
-    private boolean atTolerance;
-
     public Hood(HoodIO io) {
         this.io = io;
         this.inputs = new HoodIOInputsAutoLogged();
@@ -44,8 +42,9 @@ public class Hood extends PeriodicSubsystem {
         hoodAtToleranceDebouncer =
                 new Debouncer(
                         HoodSettings.HOOD_AT_TOLERANCE_DEBOUNCE.in(Seconds), DebounceType.BOTH);
-        atTolerance = false;
     }
+
+    // STATE
 
     public enum HoodState {
         STOW("Stow"),
@@ -81,26 +80,29 @@ public class Hood extends PeriodicSubsystem {
         this.state = state;
     }
 
-    // EXPOSED INPUT
-
-    public boolean isStalling() {
-        return hoodStallingDebouncer.calculate(
-                inputs.motorInputs.statorCurrent.gt(HoodSettings.STALL_CURRENT_LIMIT));
-    }
-
-    public boolean readyToShoot() {
-        return hoodAtToleranceDebouncer.calculate(atTolerance);
-    }
-
-    public boolean atTolerance() {
-        return atTolerance;
-    }
+    // IO GETTERS
 
     public Angle getHoodAngle() {
         return inputs.motorInputs.position;
     }
 
-    // IO MANAGEMENT
+    @AutoLogOutput(key = "Superstructure/Hood/Stalling")
+    public boolean isStalling() {
+        return hoodStallingDebouncer.calculate(
+                inputs.motorInputs.statorCurrent.gt(HoodSettings.STALL_CURRENT_LIMIT));
+    }
+
+    @AutoLogOutput(key = "Superstructure/Hood/Ready To Shoot")
+    public boolean readyToShoot() {
+        double errorDegrees = inputs.motorInputs.position.in(Degrees) - outputs.targetPosition.in(Degrees);
+        double toleranceDegrees = switch(state) {
+            case SOTM, FOTM -> HoodSettings.HOOD_SOTM_TOLERANCE.in(Degrees);
+            default -> HoodSettings.HOOD_TOLERANCE.in(Degrees);
+        };
+        return hoodAtToleranceDebouncer.calculate(Math.abs(errorDegrees) < toleranceDegrees);
+    }
+
+    // IO SETTERS
 
     public void seedHoodPosition(Angle position) {
         io.seedHoodPosition(position);
@@ -112,21 +114,15 @@ public class Hood extends PeriodicSubsystem {
 
     public void runHoodPosition(Angle position) {
         outputs.outputMode = HoodIOOutputMode.POSITION;
-        outputs.position = position;
-
-        Angle error = inputs.motorInputs.position.minus(position);
-
-        if (state == HoodState.SOTM || state == HoodState.FOTM) {
-            atTolerance = error.abs(Degrees) < HoodSettings.HOOD_SOTM_TOLERANCE.in(Degrees);
-        } else {
-            atTolerance = error.abs(Degrees) < HoodSettings.HOOD_TOLERANCE.in(Degrees);
-        }
+        outputs.targetPosition = position;
     }
 
     public void runHoodVoltage(Voltage voltage) {
         outputs.outputMode = HoodIOOutputMode.VOLTAGE;
         outputs.voltage = voltage;
     }
+
+    // IO
 
     @Override
     public void periodic() {

@@ -70,7 +70,7 @@ public interface HoodConstants {
         Distance DRUM_RADIUS = Meters.of(0.01);
         Mass HOOD_MASS = Kilograms.of(1.0);
 
-        public interface Angles {
+        interface Angles {
             LoggedNetworkNumber MANUAL_OVERRIDE =
                     new LoggedNetworkNumber(
                             "InterpolationTesting/Shoot State Target Angle (deg)", 44.0);

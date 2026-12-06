@@ -10,18 +10,18 @@ import org.wpilib.math.util.Units;
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
 public interface SuperstructureSettings {
-    public final double SHOOTER_TOLERANCE_RPM_HIGH = 50.0;
-    public final double SHOOTER_TOLERANCE_RPM_LOW = 80.0;
-    public final double SHOOTER_SOTM_TOLERANCE_RPM_HIGH = 100.0;
-    public final double SHOOTER_SOTM_TOLERANCE_RPM_LOW = 100.0;
-    public final double SHOOTER_FOTM_TOLERANCE_RPM_HIGH = 150.0;
-    public final double SHOOTER_FOTM_TOLERANCE_RPM_LOW = 250.0;
+    double SHOOTER_TOLERANCE_RPM_HIGH = 50.0;
+    double SHOOTER_TOLERANCE_RPM_LOW = 80.0;
+    double SHOOTER_SOTM_TOLERANCE_RPM_HIGH = 100.0;
+    double SHOOTER_SOTM_TOLERANCE_RPM_LOW = 100.0;
+    double SHOOTER_FOTM_TOLERANCE_RPM_HIGH = 150.0;
+    double SHOOTER_FOTM_TOLERANCE_RPM_LOW = 250.0;
 
-    public final double IS_EMPTY_RPM_TOLERANCE = 150; // TODO: update IS EMPTY VALUE
-    public final double IS_EMPTY_DEBOUNCE_TIME = 0.4; // TODO: update IS EMPTY VALUE
+    double IS_EMPTY_RPM_TOLERANCE = 150; // TODO: update IS EMPTY VALUE
+    double IS_EMPTY_DEBOUNCE_TIME = 0.4; // TODO: update IS EMPTY VALUE
 
-    public final Rotation2d HOOD_TOLERANCE = Rotation2d.fromDegrees(0.5);
-    public final Rotation2d HOOD_SOTM_TOLERANCE = Rotation2d.fromDegrees(2);
+    Rotation2d HOOD_TOLERANCE = Rotation2d.fromDegrees(0.5);
+    Rotation2d HOOD_SOTM_TOLERANCE = Rotation2d.fromDegrees(2);
 
     interface AngleInterpolation {
         double[][] distanceAngleInterpolationValues = {
@@ -100,7 +100,7 @@ public interface SuperstructureSettings {
     }
 
     public interface SOTM {
-        public final int MAX_ITERATIONS = 10;
+        int MAX_ITERATIONS = 10;
         double TIME_TOLERANCE = 1e-3;
         LoggedNetworkNumber UPDATE_DELAY =
                 new LoggedNetworkNumber("Superstructure/SOTM/update delay", 0.05);

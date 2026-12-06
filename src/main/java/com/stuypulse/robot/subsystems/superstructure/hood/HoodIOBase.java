@@ -60,7 +60,7 @@ abstract class HoodIOBase implements HoodIO {
     @Override
     public void applyOutputs(HoodIOOutputs outputs) {
         switch (outputs.outputMode) {
-            case POSITION -> hoodMotor.setControl(controller.withPosition(outputs.position));
+            case POSITION -> hoodMotor.setControl(controller.withPosition(outputs.targetPosition));
 
             // positive voltage drives toward the upper stop, negative toward the lower stop
             case VOLTAGE -> {

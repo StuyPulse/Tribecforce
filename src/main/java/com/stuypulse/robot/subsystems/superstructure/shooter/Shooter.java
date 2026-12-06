@@ -17,6 +17,7 @@ import org.wpilib.units.measure.AngularVelocity;
 import static org.wpilib.units.Units.RPM;
 import static org.wpilib.units.Units.Seconds;
 
+import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
 public class Shooter extends PeriodicSubsystem {
@@ -27,6 +28,7 @@ public class Shooter extends PeriodicSubsystem {
     private final Debouncer currentlyShooting;
     private final Debouncer readyToShoot;
 
+    @AutoLogOutput(key = "States/Shooter")
     private ShooterState state;
 
     public Shooter(ShooterIO io) {
@@ -74,17 +76,20 @@ public class Shooter extends PeriodicSubsystem {
         this.state = state;
     }
 
-    // EXPOSED INPUT
+    // IO GETTERS
+
     public AngularVelocity getShooterVelocity() {
         return inputs.shooterLeaderInputs.velocity;
     }
 
+    @AutoLogOutput(key = "Superstructure/Shooter/Is Shooting")
     public boolean isCurrentlyShooting() {
         return currentlyShooting.calculate(
                 inputs.shooterFollowerInputs.statorCurrent.gt(ShooterSettings.IS_SHOOTING_CURRENT));
     }
 
-    public boolean isReady() {
+    @AutoLogOutput(key = "Superstructure/Shooter/Ready To Shoot")
+    public boolean readyToShoot() {
         double error = inputs.shooterLeaderInputs.velocity.in(RPM) - outputs.targetVelocity.in(RPM);
 
         double toleranceHigh = switch (state) {
@@ -102,7 +107,7 @@ public class Shooter extends PeriodicSubsystem {
         return readyToShoot.calculate(error > -toleranceLow && error < toleranceHigh);
     }
 
-    // OUTPUT MANAGEMENT
+    // IO SETTERS
 
     public void runShooterStop() {
         this.outputs.outputMode = ShooterIOOutputMode.STOP;
@@ -113,9 +118,16 @@ public class Shooter extends PeriodicSubsystem {
         this.outputs.targetVelocity = velocity;
     }
 
+    // IO
+
     @Override
     public void periodic() {
         io.readInputs(inputs);
         Logger.processInputs(getName(), inputs);
+    }
+
+    @Override
+    public void periodicAfterScheduler() {
+        io.applyOutputs(outputs);
     }
 }

@@ -17,23 +17,23 @@ import org.littletonrobotics.junction.AutoLogOutput;
 
 public interface HoodIO {
     @AutoLog
-    public static class HoodIOInputs {
+    class HoodIOInputs {
         TalonFXInputs motorInputs = new TalonFXInputs();
         double hoodMotorClosedLoopError = 0.0;
     }
 
-    public static enum HoodIOOutputMode {
+    enum HoodIOOutputMode {
         POSITION,
         VOLTAGE,
         STOP
     }
 
-    public static class HoodIOOutputs {
+    class HoodIOOutputs {
         @AutoLogOutput(key = "Superstruture/Hood/Output Mode")
         public HoodIOOutputMode outputMode = HoodIOOutputMode.POSITION;
 
         @AutoLogOutput(key = "Superstructure/Hood/Target Position")
-        public Angle position = Degrees.zero();
+        public Angle targetPosition = Degrees.zero();
 
         @AutoLogOutput(key = "Superstructure/Hood/Target Voltage")
         public Voltage voltage = Volts.zero();

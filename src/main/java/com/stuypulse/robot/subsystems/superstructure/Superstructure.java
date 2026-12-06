@@ -27,6 +27,7 @@ import com.stuypulse.robot.util.superstructure.InterpolationCalculator;
 import com.stuypulse.robot.util.superstructure.SOTMCalculator;
 import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
 
+import org.littletonrobotics.junction.AutoLogOutput;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.StateMachine;
 import org.wpilib.command3.Trigger;
@@ -171,24 +172,19 @@ public class Superstructure extends PeriodicSubsystem {
                 swervePoseSupplier.get().getRotation().getMeasure());
     }
 
-    private boolean turretReady(Angle target) {
-        double tolerance = switch (turret.getState()) {
-            case SOTM ->
-                getTurretPose()
-                        .getTranslation()
-                        .getDistance(
-                                FieldConstants.HUB_CENTER
-                                        .getTranslation()) > TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get()
-                                                ? TurretSettings.SOTM_TOLERANCE_CLOSE.get() / 360.0
-                                                : TurretSettings.SOTM_TOLERANCE_FAR.get() / 360.0;
-            case FOTM -> TurretSettings.FOTM_TOLERANCE.in(Rotations);
-            default -> TurretSettings.TOLERANCE.in(Rotations);
-        };
-        return turret.isReady(tolerance);
+    @AutoLogOutput(key = "Superstructure/Turret/Ready To Shoot")
+    private boolean turretReadyToShoot() {
+        return turret.readyToShoot(getTurretPose().getTranslation().getDistance(
+                FieldConstants.HUB_CENTER.getTranslation()) > TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get());
     }
 
     @Override
     public void periodic() {
+        // yes
+    }
+
+    @Override
+    public void periodicAfterScheduler() {
         // TURRET
         Angle turretTargetAngle = switch (turret.getState()) {
             case ZERO -> Rotations.zero();

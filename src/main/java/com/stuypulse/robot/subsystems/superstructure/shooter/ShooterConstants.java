@@ -27,7 +27,7 @@ public interface ShooterConstants {
         Time IS_SHOOTING_DEBOUNCE = Seconds.of(2);
         Time READY_TO_SHOOT_DEBOUNCE = Milliseconds.of(50);
 
-        public interface Setpoints {
+        interface Setpoints {
             LoggedNetworkNumber MANUAL_OVERRIDE =
                     new LoggedNetworkNumber(
                             "Tuning/InterpolationTesting/Shoot State Target RPM", 3863.0);

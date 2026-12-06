@@ -6,6 +6,7 @@ package com.stuypulse.robot.subsystems.superstructure.turret;
 
 import static org.wpilib.units.Units.*;
 
+import com.stuypulse.robot.constants.FieldConstants;
 import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.TurretGains;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.TurretSettings;
@@ -17,6 +18,7 @@ import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.filter.Debouncer.DebounceType;
 import org.wpilib.units.measure.Angle;
+import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
 public class Turret extends PeriodicSubsystem {
@@ -30,6 +32,7 @@ public class Turret extends PeriodicSubsystem {
     private boolean isWrapping;
     private final Debouncer readyToShoot;
 
+    @AutoLogOutput(key = "States/Turret")
     private TurretState state;
 
     public Turret(TurretIO io) {
@@ -79,18 +82,26 @@ public class Turret extends PeriodicSubsystem {
         this.state = state;
     }
 
-    // EXPOSED INPUT
-    public Angle getVectorSpaceAngle() {
-        return TurretAngleCalculator.getAbsoluteAngle(
-                inputs.encoder17tPosition, inputs.encoder18tPosition);
-    }
+    // IO GETTERS
 
     public Angle getTurretAngle() {
         return inputs.turretMotorInputs.position;
     }
 
-    public boolean isReady(double toleranceRotations) {
+    @AutoLogOutput(key = "Superstructure/Turret/Vector Space Angle")
+    public Angle getVectorSpaceAngle() {
+        return TurretAngleCalculator.getAbsoluteAngle(
+                inputs.encoder17tPosition, inputs.encoder18tPosition);
+    }
+
+    public boolean readyToShoot(boolean isFar) {
         double error = inputs.turretMotorInputs.position.minus(outputs.targetPosition).in(Rotations);
+        
+        double toleranceRotations = switch (state) {
+            case SOTM -> isFar ? TurretSettings.SOTM_TOLERANCE_CLOSE.get() / 360.0 : TurretSettings.SOTM_TOLERANCE_FAR.get() / 360.0;
+            case FOTM -> TurretSettings.FOTM_TOLERANCE.in(Rotations);
+            default -> TurretSettings.TOLERANCE.in(Rotations);
+        };
         return readyToShoot.calculate(Math.abs(error) < toleranceRotations);
     }
 
