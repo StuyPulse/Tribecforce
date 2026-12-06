@@ -14,6 +14,8 @@ import com.stuypulse.robot.subsystems.superstructure.turret.TurretIO.TurretOutpu
 import com.stuypulse.robot.util.PeriodicSubsystem;
 import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
 
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.util.option.Option;
 
@@ -28,6 +30,9 @@ public class Turret extends PeriodicSubsystem {
     private boolean hasInitializedFilter;
     private double prevWrappedTargetAngleDeg;
     private boolean isWrapping;
+    private final Debouncer readyToShoot;
+
+    private TurretState state;
 
     public Turret(TurretIO io) {
         this.io = io;
@@ -36,9 +41,45 @@ public class Turret extends PeriodicSubsystem {
         this.hasInitializedFilter = false;
         this.prevWrappedTargetAngleDeg = 0.0; // will get actually initialized in periodic
         this.isWrapping = false;
+        this.readyToShoot = new Debouncer(
+                TurretConstants.TurretSettings.READY_TO_SHOOT_DEBOUNCE.in(Seconds),
+                DebounceType.BOTH);
+
+        this.state = TurretState.IDLE;
     }
 
-    // STATE - handled by superstructure
+    // STATE
+
+    public enum TurretState { // ig
+        IDLE("Idle"),
+        ZERO("Zero"),
+        SCORE("Score"),
+        SOTM("SOTM"),
+        FOTM("FOTM"),
+        FERRY("Ferry"),
+        LEFT_CORNER("LeftCorner"),
+        RIGHT_CORNER("RightCorner"),
+        KB("KitBot"); // kitbot shot up against hub
+
+        private final String name;
+
+        private TurretState(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+    }
+
+    public TurretState getState() {
+        return this.state;
+    }
+
+    public void setState(TurretState state) {
+        this.state = state;
+    }
 
     // EXPOSED INPUT
     public Angle getVectorSpaceAngle() {
@@ -48,6 +89,11 @@ public class Turret extends PeriodicSubsystem {
 
     public Angle getTurretAngle() {
         return inputs.turretMotorInputs.position;
+    }
+
+    public boolean isReady(double toleranceRotations) {
+        double error = inputs.turretMotorInputs.position.minus(outputs.targetPosition).in(Rotations);
+        return readyToShoot.calculate(Math.abs(error) < toleranceRotations);
     }
 
     // OUTPUT MANAGEMENT - HELPERS
@@ -76,7 +122,7 @@ public class Turret extends PeriodicSubsystem {
         return delta;
     }
 
-    // SUPERSTRUCTURE-EXPOSED MANAGEMENT METHODS
+    // MANAGERS FOR SUPERSTRUCTURE
     public void runTurretStop() {
         this.outputs.outputMode = TurretOutputMode.STOP;
     }
@@ -132,5 +178,10 @@ public class Turret extends PeriodicSubsystem {
         if (!hasUsedAbsoluteEncoder) {
             seedTurretAngle(getVectorSpaceAngle());
         }
+    }
+
+    @Override
+    public void periodicAfterScheduler() {
+        io.applyOutputs(outputs);
     }
 }

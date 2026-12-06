@@ -24,6 +24,9 @@ public interface ShooterConstants {
 
         MomentOfInertia MOI = KilogramSquareMeters.of(0.05);
 
+        Time IS_SHOOTING_DEBOUNCE = Seconds.of(2);
+        Time READY_TO_SHOOT_DEBOUNCE = Milliseconds.of(50);
+
         public interface Setpoints {
             LoggedNetworkNumber MANUAL_OVERRIDE =
                     new LoggedNetworkNumber(
