@@ -12,6 +12,10 @@ import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.generated.BuildConstants;
 import com.stuypulse.robot.opmodes.AutonOpMode;
 import com.stuypulse.robot.opmodes.sysid.SwerveDriveSysId;
+import com.stuypulse.robot.subsystems.intake.Intake;
+import com.stuypulse.robot.subsystems.intake.IntakeIO;
+import com.stuypulse.robot.subsystems.intake.IntakeIOReal;
+import com.stuypulse.robot.subsystems.intake.IntakeIOSim;
 import com.stuypulse.robot.subsystems.handoff.Handoff;
 import com.stuypulse.robot.subsystems.handoff.HandoffIO;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOReal;
@@ -94,6 +98,7 @@ public class Robot extends LoggedOpModeRobot {
             new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic controller
     public final Swerve swerve;
     public final Vision vision;
+    public final Intake intake;
     public final Handoff handoff;
     public final Spindexer spindexer;
 
@@ -122,6 +127,7 @@ public class Robot extends LoggedOpModeRobot {
                                     : new VisionIOPhoton(
                                             camera.getName(), camera.getRobotToCamera()));
                 }
+                intake = new Intake(new IntakeIOReal());
 
                 handoff = new Handoff(new HandoffIOReal());
                 spindexer = new Spindexer(new SpindexerIOReal());
@@ -141,6 +147,7 @@ public class Robot extends LoggedOpModeRobot {
                             new VisionIOPhotonSim(
                                     camera.getName(), camera.getRobotToCamera(), swerve::getPose));
                 }
+                intake = new Intake(new IntakeIOSim());
 
                 handoff = new Handoff(new HandoffIOSim());
                 spindexer = new Spindexer(new SpindexerIOSim());
@@ -157,6 +164,7 @@ public class Robot extends LoggedOpModeRobot {
                 for (Camera camera : Camera.values()) {
                     visionIOMap.put(camera, new VisionIO() {});
                 }
+                intake = new Intake(new IntakeIO() {});
 
                 handoff = new Handoff(new HandoffIO() {});
                 spindexer = new Spindexer(new SpindexerIO() {});
