@@ -13,11 +13,11 @@ import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 public class SpindexerIOBase implements SpindexerIO {
-    private LoggedTalonFX leaderMotor;
-    private LoggedTalonFX followerMotor;
+    private final LoggedTalonFX leaderMotor;
+    private final LoggedTalonFX followerMotor;
 
-    private DutyCycleOut controller;
-    private Follower followerController;
+    private final DutyCycleOut controller;
+    private final Follower followerController;
 
     public SpindexerIOBase(LoggedTalonFX leaderMotor, LoggedTalonFX followerMotor) {
         this.leaderMotor = leaderMotor;

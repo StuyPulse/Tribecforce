@@ -19,14 +19,14 @@ import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
 public class Spindexer extends PeriodicSubsystem {
-    private SpindexerIO io;
-    private SpindexerIOInputsAutoLogged inputs;
-    private SpindexerIOOutputs outputs;
+    private final SpindexerIO io;
+    private final SpindexerIOInputsAutoLogged inputs;
+    private final SpindexerIOOutputs outputs;
 
     @AutoLogOutput(key = "Spindexer/State")
     private SpindexerState state;
 
-    private Debouncer isStallingDebouncer;
+    private final Debouncer isStallingDebouncer;
 
     public enum SpindexerState {
         STOP,

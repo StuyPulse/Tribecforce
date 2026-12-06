@@ -17,9 +17,9 @@ import org.wpilib.math.system.Models;
 import org.wpilib.simulation.DCMotorSim;
 
 public class SpindexerIOSim extends SpindexerIOBase {
-    private SystemSim<DCMotorSim> motorSim;
-    private TalonFXSimulation leaderMotor;
-    private TalonFXSimulation followerMotor;
+    private final SystemSim<DCMotorSim> motorSim;
+    private final TalonFXSimulation leaderMotor;
+    private final TalonFXSimulation followerMotor;
 
     public SpindexerIOSim() {
         SystemSim<DCMotorSim> motorSim =
