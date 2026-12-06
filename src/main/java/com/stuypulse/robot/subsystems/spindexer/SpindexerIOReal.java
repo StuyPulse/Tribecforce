@@ -5,16 +5,12 @@
 package com.stuypulse.robot.subsystems.spindexer;
 
 import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerDeviceIds;
-import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerMotorConfig;
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 public class SpindexerIOReal extends SpindexerIOBase {
     public SpindexerIOReal() {
         LoggedTalonFX leader = new LoggedTalonFX(SpindexerDeviceIds.MOTOR_LEAD);
-        SpindexerMotorConfig.SPINDEXER_MOTOR_CONFIG.configure(leader);
-
         LoggedTalonFX follower = new LoggedTalonFX(SpindexerDeviceIds.MOTOR_FOLLOW);
-        SpindexerMotorConfig.SPINDEXER_MOTOR_CONFIG.configure(follower);
 
         super(leader, follower);
     }

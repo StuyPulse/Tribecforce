@@ -8,7 +8,6 @@ import static org.wpilib.units.Units.KilogramSquareMeters;
 
 import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerDeviceIds;
-import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerMotorConfig;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerConstants.SpindexerSettings;
 import com.stuypulse.robot.util.talonfx.sim.SystemSim;
 import com.stuypulse.robot.util.talonfx.sim.TalonFXSimulation;
@@ -34,15 +33,13 @@ public class SpindexerIOSim extends SpindexerIOBase {
         TalonFXSimulation leader =
                 new TalonFXSimulation(
                         SpindexerDeviceIds.MOTOR_LEAD, SpindexerSettings.GEAR_RATIO, motorSim);
-        SpindexerMotorConfig.SPINDEXER_MOTOR_CONFIG.configure(leader);
 
         TalonFXSimulation follower =
                 new TalonFXSimulation(
                         SpindexerDeviceIds.MOTOR_FOLLOW, SpindexerSettings.GEAR_RATIO, motorSim);
-        SpindexerMotorConfig.SPINDEXER_MOTOR_CONFIG.configure(follower);
-        follower.linkToReference(leader);
-
+                        
         super(leader, follower);
+        follower.linkToReference(leader);
 
         this.motorSim = motorSim;
         this.leaderMotor = leader;
