@@ -30,7 +30,7 @@ public class LED extends PeriodicSubsystem {
 
     private final Function<Camera, Boolean> isCameraDead;
 
-    @AutoLogOutput(key = "States/LED")
+    @AutoLogOutput(key = "LED/State")
     private LEDState state;
 
     public enum LEDState {
