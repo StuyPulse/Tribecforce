@@ -17,6 +17,7 @@ import com.stuypulse.robot.subsystems.handoff.HandoffIO;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOReal;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOSim;
 import com.stuypulse.robot.subsystems.spindexer.Spindexer;
+import com.stuypulse.robot.subsystems.spindexer.Spindexer.SpindexerState;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOSim;
@@ -235,6 +236,13 @@ public class Robot extends LoggedOpModeRobot {
 
     private void configureButtonBindings() {
         driver.dpadUp().onTrue(DriveCommands.resetHeading(swerve, Rotation2d.ZERO));
+
+        driver.faceUp()
+                .onTrue(spindexer.commandSpindexerState(SpindexerState.FORWARD))
+                .onFalse(spindexer.commandSpindexerState(SpindexerState.STOP));
+        driver.faceUp()
+                .onTrue(spindexer.commandSpindexerState(SpindexerState.REVERSE))
+                .onFalse(spindexer.commandSpindexerState(SpindexerState.STOP));
     }
 
     private void configureAutons() {
@@ -277,7 +285,7 @@ public class Robot extends LoggedOpModeRobot {
         defaultScheduler.run();
         PeriodicSubsystem.runAllPeriodicAfterScheduler();
     }
-    
+
     @Override
     public void simulationPeriodic() {
         BatterySimulation.updateBatterySim();
