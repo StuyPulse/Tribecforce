@@ -12,8 +12,8 @@ import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 public class IntakeIOReal extends IntakeIOBase {
     public IntakeIOReal() {
         super(
-                new LoggedTalonFX(IntakePorts.PIVOT, GlobalPorts.SYSTEMCORE),
-                new LoggedTalonFX(IntakePorts.ROLLER_LEADER, GlobalPorts.SYSTEMCORE),
-                new LoggedTalonFX(IntakePorts.ROLLER_FOLLOWER, GlobalPorts.SYSTEMCORE));
+                new LoggedTalonFX(IntakePorts.PIVOT, GlobalPorts.SUBSYSTEMS),
+                new LoggedTalonFX(IntakePorts.ROLLER_LEADER, GlobalPorts.SUBSYSTEMS),
+                new LoggedTalonFX(IntakePorts.ROLLER_FOLLOWER, GlobalPorts.SUBSYSTEMS));
     }
 }

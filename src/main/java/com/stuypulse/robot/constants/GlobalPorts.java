@@ -14,7 +14,8 @@ import com.ctre.phoenix6.CANBus;
  * subsystem.
  */
 public interface GlobalPorts {
-    CANBus SYSTEMCORE = new CANBus(CANPort.CAN_S0);
+    CANBus SWERVE_SPINDEXER = new CANBus(CANPort.CAN_S1);
+    CANBus SUBSYSTEMS = new CANBus(CANPort.CAN_S0);
 
     public interface Gamepad {
         int DRIVER = 0;

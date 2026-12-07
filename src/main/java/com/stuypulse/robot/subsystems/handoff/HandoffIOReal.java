@@ -13,9 +13,9 @@ public class HandoffIOReal extends HandoffIOBase {
 
     public HandoffIOReal() {
         final LoggedTalonFX handoffMotorLeader =
-                new LoggedTalonFX(HandoffDeviceIds.LEADER_MOTOR, GlobalPorts.SYSTEMCORE);
+                new LoggedTalonFX(HandoffDeviceIds.LEADER_MOTOR, GlobalPorts.SUBSYSTEMS);
         final LoggedTalonFX handoffMotorFollower =
-                new LoggedTalonFX(HandoffDeviceIds.FOLLOWER_MOTOR, GlobalPorts.SYSTEMCORE);
+                new LoggedTalonFX(HandoffDeviceIds.FOLLOWER_MOTOR, GlobalPorts.SUBSYSTEMS);
 
         super(handoffMotorLeader, handoffMotorFollower);
     }
