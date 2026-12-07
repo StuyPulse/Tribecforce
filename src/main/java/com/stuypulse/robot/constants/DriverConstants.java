@@ -24,12 +24,17 @@ public interface DriverConstants {
             double DEADBAND = 0.05;
             double RC = 0.05;
             int POWER = 2;
+
+            byte X_SIGN = 1;
+            byte Y_SIGN = 1;
         }
 
         public interface Turn {
             double DEADBAND = 0.05;
             double RC = 0.05;
             int POWER = 2;
+
+            byte SIGN = -1;
         }
     }
 

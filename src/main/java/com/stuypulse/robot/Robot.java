@@ -216,7 +216,7 @@ public class Robot extends LoggedOpModeRobot {
         switch (GlobalSettings.CURRENT_MODE) {
             case REAL -> {
                 // Running on a real robot, log to a USB stick ("/U/logs")
-                Logger.addDataReceiver(new WPILOGWriter());
+                Logger.addDataReceiver(new WPILOGWriter("home/systemcore/logs"));
                 Logger.addDataReceiver(new NT4Publisher());
             }
 
@@ -249,7 +249,7 @@ public class Robot extends LoggedOpModeRobot {
         driver.faceUp()
                 .onTrue(spindexer.commandSpindexerState(SpindexerState.FORWARD))
                 .onFalse(spindexer.commandSpindexerState(SpindexerState.STOP));
-        driver.faceUp()
+        driver.faceDown()
                 .onTrue(spindexer.commandSpindexerState(SpindexerState.REVERSE))
                 .onFalse(spindexer.commandSpindexerState(SpindexerState.STOP));
     }
