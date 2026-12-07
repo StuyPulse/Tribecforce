@@ -94,15 +94,18 @@ public class Intake extends PeriodicSubsystem {
         outputs.pivotMode = PivotIOOutputMode.STOP;
     }
 
+    @AutoLogOutput(key = "Intake/Pivot Below Threshold")
     private boolean pivotBelowThreshold() {
         return pivotPositionDebouncer.calculate(
                 inputs.pivotInputs.position.gt(IntakeSettings.ANGLE_THRESHOLD_FOR_HOLDING_VOLTAGE));
     }
 
+    @AutoLogOutput(key = "Intake/Can Run Rollers")
     private boolean canRunRollers() {
         return inputs.pivotInputs.position.lte(IntakeSettings.ROLLER_START_THRESHOLD);
     }
 
+    @AutoLogOutput(key = "Intake/Pivot Stalling")
     private boolean pivotStalling() {
         return pivotStallingDebouncer.calculate(
                 inputs.pivotInputs.statorCurrent.abs(Amps)
