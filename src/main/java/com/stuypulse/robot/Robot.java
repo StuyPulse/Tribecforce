@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot;
 
 import com.stuypulse.robot.commands.auton.AutonFactory;
@@ -12,14 +13,14 @@ import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.generated.BuildConstants;
 import com.stuypulse.robot.opmodes.AutonOpMode;
 import com.stuypulse.robot.opmodes.sysid.SwerveDriveSysId;
-import com.stuypulse.robot.subsystems.intake.Intake;
-import com.stuypulse.robot.subsystems.intake.IntakeIO;
-import com.stuypulse.robot.subsystems.intake.IntakeIOReal;
-import com.stuypulse.robot.subsystems.intake.IntakeIOSim;
 import com.stuypulse.robot.subsystems.handoff.Handoff;
 import com.stuypulse.robot.subsystems.handoff.HandoffIO;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOReal;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOSim;
+import com.stuypulse.robot.subsystems.intake.Intake;
+import com.stuypulse.robot.subsystems.intake.IntakeIO;
+import com.stuypulse.robot.subsystems.intake.IntakeIOReal;
+import com.stuypulse.robot.subsystems.intake.IntakeIOSim;
 import com.stuypulse.robot.subsystems.spindexer.Spindexer;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
@@ -285,7 +286,7 @@ public class Robot extends LoggedOpModeRobot {
         defaultScheduler.run();
         PeriodicSubsystem.runAllPeriodicAfterScheduler();
     }
-    
+
     @Override
     public void simulationPeriodic() {
         BatterySimulation.updateBatterySim();

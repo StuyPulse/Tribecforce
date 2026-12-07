@@ -1,13 +1,13 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.subsystems.handoff;
 
 import static org.wpilib.units.Units.KilogramSquareMeters;
 
 import com.stuypulse.robot.constants.GlobalSettings;
-import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceConfigs;
 import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffDeviceIds;
 import com.stuypulse.robot.subsystems.handoff.HandoffConstants.HandoffSettings;
 import com.stuypulse.robot.util.talonfx.sim.SystemSim;
@@ -43,7 +43,7 @@ public class HandoffIOSim extends HandoffIOBase {
 
         super(handoffLeaderMotor, handoffFollowerMotor);
         handoffFollowerMotor.linkToReference(handoffLeaderMotor);
-        
+
         this.handoffSim = handoffSim;
         this.handoffLeaderMotor = handoffLeaderMotor;
         this.handoffFollowerMotor = handoffFollowerMotor;
