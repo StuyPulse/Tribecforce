@@ -28,7 +28,6 @@ public class Shooter extends PeriodicSubsystem {
     private final Debouncer currentlyShooting;
     private final Debouncer readyToShoot;
 
-    @AutoLogOutput(key = "Superstructure/Shooter/State")
     private ShooterState state;
 
     public Shooter(ShooterIO io) {
@@ -45,29 +44,19 @@ public class Shooter extends PeriodicSubsystem {
     // STATE
 
     public enum ShooterState {
-        STOP("Stop"),
-        MANUAL_OVERRIDE("ManualOverride"),
-        FERRY("Ferry"),
-        REVERSE("Reverse"),
-        KB("KitBot"),
-        LEFT_CORNER("LeftCorner"),
-        RIGHT_CORNER("RightCorner"),
-        INTERPOLATION("Interpolation"),
-        SOTM("SOTM"),
-        FOTM("FOTM");
-
-        private final String name;
-
-        private ShooterState(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String toString() {
-            return this.name;
-        }
+        STOP,
+        MANUAL_OVERRIDE,
+        FERRY,
+        REVERSE,
+        KB,
+        LEFT_CORNER,
+        RIGHT_CORNER,
+        INTERPOLATION,
+        SOTM,
+        FOTM;
     }
 
+    @AutoLogOutput(key = "Superstructure/Shooter/State")
     public ShooterState getState() {
         return this.state;
     }

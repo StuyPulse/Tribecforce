@@ -32,7 +32,6 @@ public class Turret extends PeriodicSubsystem {
     private boolean isWrapping;
     private final Debouncer readyToShoot;
 
-    @AutoLogOutput(key = "Superstructure/Turret/State")
     private TurretState state;
 
     public Turret(TurretIO io) {
@@ -52,28 +51,18 @@ public class Turret extends PeriodicSubsystem {
     // STATE
 
     public enum TurretState { // ig
-        IDLE("Idle"),
-        ZERO("Zero"),
-        SCORE("Score"),
-        SOTM("SOTM"),
-        FOTM("FOTM"),
-        FERRY("Ferry"),
-        LEFT_CORNER("LeftCorner"),
-        RIGHT_CORNER("RightCorner"),
-        KB("KitBot"); // kitbot shot up against hub
-
-        private final String name;
-
-        private TurretState(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String toString() {
-            return this.name;
-        }
+        IDLE,
+        ZERO,
+        SCORE,
+        SOTM,
+        FOTM,
+        FERRY,
+        LEFT_CORNER,
+        RIGHT_CORNER,
+        KB; // kitbot shot up against hub
     }
 
+    @AutoLogOutput(key = "Superstructure/Turret/State")
     public TurretState getState() {
         return this.state;
     }

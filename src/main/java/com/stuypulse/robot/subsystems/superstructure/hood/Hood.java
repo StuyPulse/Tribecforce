@@ -24,7 +24,6 @@ public class Hood extends PeriodicSubsystem {
     private final HoodIOInputsAutoLogged inputs;
     private final HoodIOOutputs outputs;
 
-    @AutoLogOutput(key = "Superstructure/Hood/State")
     private HoodState state;
 
     private final Debouncer hoodStallingDebouncer;
@@ -47,31 +46,21 @@ public class Hood extends PeriodicSubsystem {
     // STATE
 
     public enum HoodState {
-        STOW("Stow"),
-        FERRY("Ferry"),
-        MANUAL_OVERRIDE("ManualOveride"),
-        KB("Kitbot"),
-        LEFT_CORNER("LeftCorner"),
-        RIGHT_CORNER("RightCorner"),
-        INTERPOLATION("Interpolation"),
-        SOTM("SOTM"),
-        FOTM("FOTM"),
-        HOMING_UPPER("HomingUpper"),
-        HOMING_LOWER("HomingLower"),
-        IDLE("Idle");
-
-        private String name;
-
-        private HoodState(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String toString() {
-            return this.name;
-        }
+        STOW,
+        FERRY,
+        MANUAL_OVERRIDE,
+        KB,
+        LEFT_CORNER,
+        RIGHT_CORNER,
+        INTERPOLATION,
+        SOTM,
+        FOTM,
+        HOMING_UPPER,
+        HOMING_LOWER,
+        IDLE;
     }
 
+    @AutoLogOutput(key = "Superstructure/Hood/State")
     public HoodState getState() {
         return this.state;
     }

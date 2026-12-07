@@ -97,47 +97,40 @@ public class Superstructure extends PeriodicSubsystem {
 
     // STATE
     enum SuperstructureState {
-        STOW("Stow", HoodState.STOW, ShooterState.INTERPOLATION, TurretState.SCORE),
-        MANUAL_OVERRIDE("ManualOverride", HoodState.MANUAL_OVERRIDE, ShooterState.MANUAL_OVERRIDE, TurretState.SCORE),
-        FERRY("Ferry", HoodState.FERRY, ShooterState.FERRY, TurretState.FERRY),
-        FOTM("FOTM", HoodState.FOTM, ShooterState.FOTM, TurretState.FOTM),
-        REVERSE("Reverse", HoodState.MANUAL_OVERRIDE, ShooterState.REVERSE, TurretState.SCORE),
-        KB("KitBot", HoodState.KB, ShooterState.KB, TurretState.KB),
-        LEFT_CORNER("LeftCorner", HoodState.LEFT_CORNER, ShooterState.LEFT_CORNER, TurretState.LEFT_CORNER),
-        RIGHT_CORNER("RightCorner", HoodState.RIGHT_CORNER, ShooterState.RIGHT_CORNER, TurretState.RIGHT_CORNER),
-        INTERPOLATION("Interpolation", HoodState.INTERPOLATION, ShooterState.INTERPOLATION, TurretState.SCORE),
-        AUTO_INTERPOLATION("AutoInterpolation", HoodState.STOW, ShooterState.INTERPOLATION, TurretState.SCORE),
-        AUTO_INTERPOLATION_SOTM("AutoInterpolationSOTM", HoodState.STOW, ShooterState.SOTM, TurretState.SOTM),
-        SOTM("SOTM", HoodState.SOTM, ShooterState.SOTM, TurretState.SOTM);
+        STOW(HoodState.STOW, ShooterState.INTERPOLATION, TurretState.SCORE),
+        MANUAL_OVERRIDE(HoodState.MANUAL_OVERRIDE, ShooterState.MANUAL_OVERRIDE, TurretState.SCORE),
+        FERRY(HoodState.FERRY, ShooterState.FERRY, TurretState.FERRY),
+        FOTM(HoodState.FOTM, ShooterState.FOTM, TurretState.FOTM),
+        REVERSE(HoodState.MANUAL_OVERRIDE, ShooterState.REVERSE, TurretState.SCORE),
+        KB(HoodState.KB, ShooterState.KB, TurretState.KB),
+        LEFT_CORNER(HoodState.LEFT_CORNER, ShooterState.LEFT_CORNER, TurretState.LEFT_CORNER),
+        RIGHT_CORNER(HoodState.RIGHT_CORNER, ShooterState.RIGHT_CORNER, TurretState.RIGHT_CORNER),
+        INTERPOLATION(HoodState.INTERPOLATION, ShooterState.INTERPOLATION, TurretState.SCORE),
+        AUTO_INTERPOLATION(HoodState.STOW, ShooterState.INTERPOLATION, TurretState.SCORE),
+        AUTO_INTERPOLATION_SOTM(HoodState.STOW, ShooterState.SOTM, TurretState.SOTM),
+        SOTM(HoodState.SOTM, ShooterState.SOTM, TurretState.SOTM);
 
-        private final String name;
         private final HoodState hoodState;
         private final ShooterState shooterState;
         private final TurretState turretState;
 
-        private SuperstructureState(String name, HoodState hoodState, ShooterState shooterState,
+        private SuperstructureState(HoodState hoodState, ShooterState shooterState,
                 TurretState TurretState) {
-            this.name = name;
             this.hoodState = hoodState;
             this.shooterState = shooterState;
             this.turretState = TurretState;
         }
 
         public HoodState getHoodState() {
-            return hoodState;
-        }
-
-        public ShooterState getShooterState() {
-            return shooterState;
+            return this.hoodState;
         }
 
         public TurretState getTurretState() {
-            return turretState;
+            return this.turretState;
         }
 
-        @Override
-        public String toString() {
-            return this.name;
+        public ShooterState getShooterState() {
+            return this.shooterState;
         }
     }
 
