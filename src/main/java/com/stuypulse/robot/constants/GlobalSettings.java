@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.constants;
 
 import static org.wpilib.units.Units.*;
@@ -24,6 +25,8 @@ public interface GlobalSettings {
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Swerve", true);
         LoggedNetworkBoolean VISION =
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Vision", true);
+        LoggedNetworkBoolean INTAKE =
+                new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Intake", true);
         LoggedNetworkBoolean HANDOFF =
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Handoff", true);
         LoggedNetworkBoolean SPINDEXER =
