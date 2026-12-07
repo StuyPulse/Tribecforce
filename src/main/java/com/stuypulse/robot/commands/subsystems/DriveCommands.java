@@ -63,14 +63,17 @@ public interface DriveCommands {
                         DriverConstants.Driver.Drive.POWER,
                         DriverConstants.DriveConstraints.MAX_VELOCITY,
                         DriverConstants.DriveConstraints.MAX_ACCEL,
-                        DriverConstants.Driver.Drive.RC);
+                        DriverConstants.Driver.Drive.RC,
+                        DriverConstants.Driver.Drive.X_SIGN,
+                        DriverConstants.Driver.Drive.Y_SIGN);
         DriveTurnInputProcessor driveTurnInputProcessor =
                 new DriveTurnInputProcessor(
                         driver,
                         DriverConstants.Driver.Turn.DEADBAND,
                         DriverConstants.Driver.Turn.POWER,
                         DriverConstants.DriveConstraints.MAX_ANGULAR_VEL,
-                        DriverConstants.Driver.Turn.RC);
+                        DriverConstants.Driver.Turn.RC,
+                        DriverConstants.Driver.Turn.SIGN);
 
         return swerve.runRepeatedly(
                         () -> {
