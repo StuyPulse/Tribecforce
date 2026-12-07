@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.subsystems.intake;
 
 import static org.wpilib.units.Units.Amps;
@@ -54,8 +55,12 @@ public class Intake extends PeriodicSubsystem {
         inputs = new IntakeIOInputsAutoLogged();
         outputs = new IntakeIOOutputs();
 
-        pivotPositionDebouncer = new AsymmetricDebouncer(0.5, 0.1);
-        pivotStallingDebouncer = new Debouncer(1, DebounceType.BOTH);
+        pivotPositionDebouncer =
+                new AsymmetricDebouncer(
+                        IntakeSettings.PIVOT_POSITION_DEBOUNCE_RISE,
+                        IntakeSettings.PIVOT_POSITION_DEBOUNCE_FALL);
+        pivotStallingDebouncer =
+                new Debouncer(IntakeSettings.PIVOT_STALL_DEBOUNCE.in(Seconds), DebounceType.BOTH);
 
         pivotState = PivotState.STOW;
         rollerState = RollerState.STOP;

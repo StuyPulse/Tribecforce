@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.subsystems.intake;
 
 import static org.wpilib.units.Units.Amps;
@@ -10,6 +11,7 @@ import static org.wpilib.units.Units.Grams;
 import static org.wpilib.units.Units.KilogramSquareMeters;
 import static org.wpilib.units.Units.Kilograms;
 import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.Seconds;
 import static org.wpilib.units.Units.Volts;
 
 import com.stuypulse.robot.util.talonfx.config.TalonFXConfig;
@@ -20,6 +22,7 @@ import org.wpilib.units.measure.Current;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.Mass;
 import org.wpilib.units.measure.MomentOfInertia;
+import org.wpilib.units.measure.Time;
 import org.wpilib.units.measure.Voltage;
 
 import com.ctre.phoenix6.signals.GravityTypeValue;
@@ -51,6 +54,10 @@ public interface IntakeConstants {
 
         double FORWARD_DUTY_CYCLE = 1;
         double REVERSE_DUTY_CYCLE = -1;
+
+        Time PIVOT_STALL_DEBOUNCE = Seconds.of(1.0);
+        Time PIVOT_POSITION_DEBOUNCE_RISE = Seconds.of(0.5);
+        Time PIVOT_POSITION_DEBOUNCE_FALL = Seconds.of(0.1);
     }
 
     interface IntakePorts {
