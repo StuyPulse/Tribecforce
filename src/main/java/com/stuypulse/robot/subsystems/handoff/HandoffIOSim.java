@@ -41,13 +41,9 @@ public class HandoffIOSim extends HandoffIOBase {
                 new TalonFXSimulation(
                         HandoffDeviceIds.FOLLOWER_MOTOR, HandoffSettings.GEAR_RATIO, handoffSim);
 
-        HandoffDeviceConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffLeaderMotor);
-        HandoffDeviceConfigs.HANDOFF_MOTOR_CONFIG.configure(handoffFollowerMotor);
-
-        handoffFollowerMotor.linkToReference(handoffLeaderMotor);
-
         super(handoffLeaderMotor, handoffFollowerMotor);
-
+        handoffFollowerMotor.linkToReference(handoffLeaderMotor);
+        
         this.handoffSim = handoffSim;
         this.handoffLeaderMotor = handoffLeaderMotor;
         this.handoffFollowerMotor = handoffFollowerMotor;

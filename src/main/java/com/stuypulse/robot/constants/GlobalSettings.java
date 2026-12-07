@@ -28,6 +28,8 @@ public interface GlobalSettings {
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Intake", true);
         LoggedNetworkBoolean HANDOFF =
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Handoff", true);
+        LoggedNetworkBoolean SPINDEXER =
+                new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Spindexer", true);
     }
 
     /** What mode the robot is in when running a simulation. */

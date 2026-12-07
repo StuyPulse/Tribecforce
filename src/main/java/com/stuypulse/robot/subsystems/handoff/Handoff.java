@@ -25,7 +25,7 @@ public class Handoff extends PeriodicSubsystem {
     private final HandoffIOInputsAutoLogged inputs;
     private final HandoffIOOutputs outputs;
 
-    @AutoLogOutput(key = "States/Handoff")
+    @AutoLogOutput(key = "Handoff/State")
     private HandoffState state;
 
     private final Debouncer handoffStallingDebouncer;
@@ -52,8 +52,6 @@ public class Handoff extends PeriodicSubsystem {
     public void periodic() {
         io.updateInputs(inputs);
         Logger.processInputs("Handoff", inputs);
-
-        Logger.recordOutput("Handoff/State", state);
 
         if (!GlobalSettings.EnabledSubsystems.HANDOFF.get()) {
             stopHandoff();
