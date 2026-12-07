@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot;
 
 import com.stuypulse.robot.commands.auton.AutonFactory;
@@ -13,14 +14,20 @@ import com.stuypulse.robot.generated.BuildConstants;
 import com.stuypulse.robot.opmodes.AutonOpMode;
 import com.stuypulse.robot.opmodes.sysid.SwerveDriveSysId;
 import com.stuypulse.robot.subsystems.handoff.Handoff;
+import com.stuypulse.robot.subsystems.handoff.Handoff.HandoffState;
 import com.stuypulse.robot.subsystems.handoff.HandoffIO;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOReal;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOSim;
+import com.stuypulse.robot.subsystems.intake.Intake;
+import com.stuypulse.robot.subsystems.intake.IntakeIO;
+import com.stuypulse.robot.subsystems.intake.IntakeIOReal;
+import com.stuypulse.robot.subsystems.intake.IntakeIOSim;
 import com.stuypulse.robot.subsystems.leds.LED;
 import com.stuypulse.robot.subsystems.leds.LEDIO;
 import com.stuypulse.robot.subsystems.leds.LEDIOReal;
 import com.stuypulse.robot.subsystems.leds.LEDIOSim;
 import com.stuypulse.robot.subsystems.spindexer.Spindexer;
+import com.stuypulse.robot.subsystems.spindexer.Spindexer.SpindexerState;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOSim;
@@ -95,9 +102,11 @@ public class Robot extends LoggedOpModeRobot {
 
     // Gamepads
     public final CommandGamepad driver =
-            new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic controller
+            new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic
+    // controller
     public final Swerve swerve;
     public final Vision vision;
+    public final Intake intake;
     public final Handoff handoff;
     public final Spindexer spindexer;
     public final LED leds;
@@ -127,6 +136,7 @@ public class Robot extends LoggedOpModeRobot {
                                     : new VisionIOPhoton(
                                             camera.getName(), camera.getRobotToCamera()));
                 }
+                intake = new Intake(new IntakeIOReal());
 
                 handoff = new Handoff(new HandoffIOReal());
                 spindexer = new Spindexer(new SpindexerIOReal());
@@ -148,6 +158,7 @@ public class Robot extends LoggedOpModeRobot {
                             new VisionIOPhotonSim(
                                     camera.getName(), camera.getRobotToCamera(), swerve::getPose));
                 }
+                intake = new Intake(new IntakeIOSim());
 
                 handoff = new Handoff(new HandoffIOSim());
                 spindexer = new Spindexer(new SpindexerIOSim());
@@ -166,6 +177,7 @@ public class Robot extends LoggedOpModeRobot {
                 for (Camera camera : Camera.values()) {
                     visionIOMap.put(camera, new VisionIO() {});
                 }
+                intake = new Intake(new IntakeIO() {});
 
                 handoff = new Handoff(new HandoffIO() {});
                 spindexer = new Spindexer(new SpindexerIO() {});
@@ -216,7 +228,7 @@ public class Robot extends LoggedOpModeRobot {
         switch (GlobalSettings.CURRENT_MODE) {
             case REAL -> {
                 // Running on a real robot, log to a USB stick ("/U/logs")
-                Logger.addDataReceiver(new WPILOGWriter());
+                Logger.addDataReceiver(new WPILOGWriter("home/systemcore/logs"));
                 Logger.addDataReceiver(new NT4Publisher());
             }
 
@@ -247,6 +259,25 @@ public class Robot extends LoggedOpModeRobot {
 
     private void configureButtonBindings() {
         driver.dpadUp().onTrue(DriveCommands.resetHeading(swerve, Rotation2d.ZERO));
+
+        driver.faceUp()
+                .onTrue(
+                        handoff.commandHandoffState(HandoffState.FOWARD)
+                                .andThen(spindexer.commandSpindexerState(SpindexerState.FORWARD))
+                                .named("forward"))
+                .onFalse(
+                        handoff.commandHandoffState(HandoffState.STOP)
+                                .andThen(spindexer.commandSpindexerState(SpindexerState.STOP))
+                                .named("StopAfterForward"));
+        driver.faceDown()
+                .onTrue(
+                        handoff.commandHandoffState(HandoffState.REVERSE)
+                                .andThen(spindexer.commandSpindexerState(SpindexerState.REVERSE))
+                                .named("reverse"))
+                .onFalse(
+                        handoff.commandHandoffState(HandoffState.STOP)
+                                .andThen(spindexer.commandSpindexerState(SpindexerState.STOP))
+                                .named("StopAfterReverse"));
     }
 
     private void configureAutons() {

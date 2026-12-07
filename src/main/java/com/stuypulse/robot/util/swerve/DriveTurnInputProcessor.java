@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.util.swerve;
 
 import static org.wpilib.units.Units.RadiansPerSecond;
@@ -43,6 +44,7 @@ public class DriveTurnInputProcessor {
     private final CommandGamepad controller;
     private final double deadband;
     private final double power;
+    private final byte sign;
 
     /** The max angular velocity in radians per second */
     private final AngularVelocity maxAngularVelocity;
@@ -65,17 +67,20 @@ public class DriveTurnInputProcessor {
      * @param power The power to apply to the input
      * @param maxAngularVelocity The maximum angular velocity to scale the input to (radians/s)
      * @param rc The time constant for the low pass filter (seconds)
+     * @param sign Either -1 or 1, sign to apply to the x input of the right stick when processing
      */
     public DriveTurnInputProcessor(
             CommandGamepad controller,
             double deadband,
             double power,
             AngularVelocity maxAngularVelocity,
-            double rc) {
+            double rc,
+            byte sign) {
         this.controller = controller;
         this.deadband = deadband;
         this.power = power;
         this.maxAngularVelocity = maxAngularVelocity;
+        this.sign = sign;
 
         this.lowPassFilter = LinearFilter.singlePoleIIR(rc, GlobalSettings.DT.in(Seconds));
 
@@ -89,7 +94,7 @@ public class DriveTurnInputProcessor {
      * @return This instance of the class
      */
     private DriveTurnInputProcessor getRightX() {
-        this.processedAngularVelocity = controller.getRightX();
+        this.processedAngularVelocity = sign * controller.getRightX();
         return this;
     }
 
