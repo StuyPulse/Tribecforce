@@ -63,7 +63,7 @@ public interface IntakeConstants {
     interface IntakePorts {
         int PIVOT = 20;
         int ROLLER_LEADER = 21;
-        int ROLLER_FOLLOWER = 31;
+        int ROLLER_FOLLOWER = 22;
     }
 
     interface IntakeDeviceConfigs {

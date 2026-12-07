@@ -14,6 +14,7 @@ import com.stuypulse.robot.generated.BuildConstants;
 import com.stuypulse.robot.opmodes.AutonOpMode;
 import com.stuypulse.robot.opmodes.sysid.SwerveDriveSysId;
 import com.stuypulse.robot.subsystems.handoff.Handoff;
+import com.stuypulse.robot.subsystems.handoff.Handoff.HandoffState;
 import com.stuypulse.robot.subsystems.handoff.HandoffIO;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOReal;
 import com.stuypulse.robot.subsystems.handoff.HandoffIOSim;
@@ -97,7 +98,8 @@ public class Robot extends LoggedOpModeRobot {
 
     // Gamepads
     public final CommandGamepad driver =
-            new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic controller
+            new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic
+    // controller
     public final Swerve swerve;
     public final Vision vision;
     public final Intake intake;
@@ -247,11 +249,23 @@ public class Robot extends LoggedOpModeRobot {
         driver.dpadUp().onTrue(DriveCommands.resetHeading(swerve, Rotation2d.ZERO));
 
         driver.faceUp()
-                .onTrue(spindexer.commandSpindexerState(SpindexerState.FORWARD))
-                .onFalse(spindexer.commandSpindexerState(SpindexerState.STOP));
+                .onTrue(
+                        handoff.commandHandoffState(HandoffState.FOWARD)
+                                .andThen(spindexer.commandSpindexerState(SpindexerState.FORWARD))
+                                .named("forward"))
+                .onFalse(
+                        handoff.commandHandoffState(HandoffState.STOP)
+                                .andThen(spindexer.commandSpindexerState(SpindexerState.STOP))
+                                .named("StopAfterForward"));
         driver.faceDown()
-                .onTrue(spindexer.commandSpindexerState(SpindexerState.REVERSE))
-                .onFalse(spindexer.commandSpindexerState(SpindexerState.STOP));
+                .onTrue(
+                        handoff.commandHandoffState(HandoffState.REVERSE)
+                                .andThen(spindexer.commandSpindexerState(SpindexerState.REVERSE))
+                                .named("reverse"))
+                .onFalse(
+                        handoff.commandHandoffState(HandoffState.STOP)
+                                .andThen(spindexer.commandSpindexerState(SpindexerState.STOP))
+                                .named("StopAfterReverse"));
     }
 
     private void configureAutons() {
