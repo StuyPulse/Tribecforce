@@ -66,6 +66,14 @@ public class Intake extends PeriodicSubsystem {
         rollerState = RollerState.STOP;
     }
 
+    public PivotState getPivotState() {
+        return pivotState;
+    }
+
+    public RollerState getRollerState() {
+        return rollerState;
+    }
+
     private void runPivotPosition(Angle position) {
         outputs.pivotMode = PivotIOOutputMode.POSITION;
         outputs.pivotTargetPosition = position;
