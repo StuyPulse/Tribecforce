@@ -6,6 +6,7 @@ package com.stuypulse.robot.subsystems.leds;
 
 import com.stuypulse.robot.Robot;
 import com.stuypulse.robot.constants.GlobalSettings;
+import com.stuypulse.robot.subsystems.intake.Intake.PivotState;
 import com.stuypulse.robot.subsystems.leds.LEDConstants.LEDSettings;
 import com.stuypulse.robot.subsystems.leds.LEDIO.LEDIOOutputs;
 import com.stuypulse.robot.subsystems.leds.LEDIO.LEDPattern;
@@ -20,6 +21,8 @@ import com.ctre.phoenix6.signals.RGBWColor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
+
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -136,11 +139,12 @@ public class LED extends PeriodicSubsystem {
         return run(c -> setState(state)).named("Set LED State");
     }
 
-    /** TODO: add intake, superstructure, and turret state suppliers when they are implemented */
+    /** TODO: add superstructure/turret state suppliers when they are implemented */
     public Command defaultCommand(
             BooleanSupplier isUnderTrench,
             BooleanSupplier isTurretWrapping,
-            IntSupplier maxTagCount) {
+            /* Supplier<SuperstructureState> superstructureState, */
+            IntSupplier maxTagCount, Supplier<PivotState> intakePivotState) {
         return runRepeatedly(
                         () -> {
                             if (Robot.isDisabled()) {
@@ -177,12 +181,12 @@ public class LED extends PeriodicSubsystem {
                             // // else if (superstructure.getState() == SuperstructureState.STOW) {
                             // //     leds.changeState(LedState.RESET);
                             // // }
-                            // else if (intake.getPivotState() == PivotState.STOW) {
-                            //    leds.changeState(LedState.INTAKE_STOW);
-                            // }
-                            // else if (intake.getPivotState() == PivotState.DEPLOY) {
-                            //    leds.changeState(LedState.INTAKE_DEPLOYED);
-                            // }
+                            else if (intakePivotState.get() == PivotState.STOW) {
+                                setState(LEDState.INTAKE_STOW);
+                            }
+                            else if (intakePivotState.get() == PivotState.DEPLOY) {
+                               setState(LEDState.INTAKE_DEPLOYED);
+                            }
 
                         })
                 .withPriority(Command.LOWEST_PRIORITY)

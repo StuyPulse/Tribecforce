@@ -254,7 +254,7 @@ public class Robot extends LoggedOpModeRobot {
     private void configureDefaultCommands() {
         swerve.setDefaultCommand(DriveCommands.joystickDrive(swerve, driver));
         // TODO: get actual suppliers
-        leds.setDefaultCommand(leds.defaultCommand(() -> false, () -> false, () -> 0));
+        leds.setDefaultCommand(leds.defaultCommand(() -> false, () -> false, () -> 0, () -> intake.getPivotState()));
     }
 
     private void configureButtonBindings() {
