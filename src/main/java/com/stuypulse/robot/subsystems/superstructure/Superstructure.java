@@ -132,7 +132,7 @@ public class Superstructure extends PeriodicSubsystem {
     public Command commandState(SuperstructureState state) {
         return run(coroutine -> {
             setState(state);
-        }).named("SetSuperstructureState" + state.name());
+        }).named("Set " + getName() + " state to " + state);
     }
 
     // TURRET
