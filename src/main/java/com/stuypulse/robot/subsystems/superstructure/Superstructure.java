@@ -163,7 +163,7 @@ public class Superstructure extends PeriodicSubsystem {
 
     @Override
     public void periodic() {
-        if (superstructureState == SuperstructureState.SOTM && constraintCalculator.isOutsideAllianceZone() && Robot.isAutonomous()) {
+        if (superstructureState == SuperstructureState.SOTM && constraintCalculator.isOutsideAllianceZone() && !Robot.isAutonomous()) {
             setState(SuperstructureState.STOW);
         };
         // yes
