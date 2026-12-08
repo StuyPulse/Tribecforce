@@ -45,6 +45,7 @@ public class Vision extends PeriodicSubsystem {
     private final EnumMap<Camera, VisionIOInputsAutoLogged> inputs;
     private final EnumMap<Camera, VisionIOOutputs> outputs;
     private final EnumMap<Camera, Alert> disconnectedAlerts;
+    private int maxTagCount;
 
     private final Timer hdrTimer;
 
@@ -57,6 +58,7 @@ public class Vision extends PeriodicSubsystem {
         this.io = new EnumMap<>(cameraIOMap);
 
         this.rotationSupplier = rotationSupplier;
+        this.maxTagCount = 0;
 
         // Initialize inputs
         this.inputs = new EnumMap<>(Camera.class);
@@ -99,6 +101,15 @@ public class Vision extends PeriodicSubsystem {
         return !inputs.get(camera).connected;
     }
 
+    /**
+     * Returns the maximum number of tags seen by any camera in the last cycle.
+     * 
+     * @return the maximum number of tags seen by any camera in the last cycle
+     */
+    public int getMaxTagCount() {
+        return maxTagCount;
+    }
+
     public Optional<Integer> getPipeline() {
         Iterator<VisionIOInputsAutoLogged> iterator = inputs.values().iterator();
         return iterator.hasNext() ? Optional.of(iterator.next().currentPipeline) : Optional.empty();
@@ -106,6 +117,8 @@ public class Vision extends PeriodicSubsystem {
 
     @Override
     public void periodic() {
+        maxTagCount = 0;
+
         for (Entry<Camera, VisionIO> entry : io.entrySet()) {
             VisionIO currentIO = entry.getValue();
             VisionIOInputsAutoLogged currentInputs = inputs.get(entry.getKey());
@@ -197,6 +210,7 @@ public class Vision extends PeriodicSubsystem {
                 if (rejectPose) {
                     continue;
                 }
+                maxTagCount = Math.max(maxTagCount, observation.tagCount());
 
                 // Calculate standard deviations
                 double stdDevFactor =
