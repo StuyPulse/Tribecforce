@@ -39,8 +39,8 @@ public class TurretIOSim extends TurretIOBase {
                         TurretPorts.TURRET_MOTOR,
                         TurretSettings.GEAR_RATIO_MOTOR_TO_MECH,
                         turretSim);
-        CANcoder encoder17t = new CANcoder(TurretPorts.ENCODER_17T, GlobalPorts.SYSTEMCORE);
-        CANcoder encoder18t = new CANcoder(TurretPorts.ENCODER_18T, GlobalPorts.SYSTEMCORE);
+        CANcoder encoder17t = new CANcoder(TurretPorts.ENCODER_17T, GlobalPorts.SUBSYSTEMS);
+        CANcoder encoder18t = new CANcoder(TurretPorts.ENCODER_18T, GlobalPorts.SUBSYSTEMS);
         super(turretMotor, encoder17t, encoder18t);
         this.turretSim = turretSim;
         this.turretMotor = turretMotor;

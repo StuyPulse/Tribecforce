@@ -10,6 +10,6 @@ import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 
 public class HoodIOReal extends HoodIOBase {
     public HoodIOReal() {
-        super(new LoggedTalonFX(HoodPorts.MOTOR, GlobalPorts.SYSTEMCORE));
+        super(new LoggedTalonFX(HoodPorts.MOTOR, GlobalPorts.SUBSYSTEMS));
     }
 }

@@ -11,9 +11,9 @@ import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 public class ShooterIOReal extends ShooterIOBase {
     public ShooterIOReal() {
         LoggedTalonFX shooterLeaderMotor =
-                new LoggedTalonFX(ShooterPorts.MOTOR_LEAD, GlobalPorts.SYSTEMCORE);
+                new LoggedTalonFX(ShooterPorts.MOTOR_LEAD, GlobalPorts.SUBSYSTEMS);
         LoggedTalonFX shooterFollowerMotor =
-                new LoggedTalonFX(ShooterPorts.MOTOR_FOLLOW, GlobalPorts.SYSTEMCORE);
+                new LoggedTalonFX(ShooterPorts.MOTOR_FOLLOW, GlobalPorts.SUBSYSTEMS);
         super(shooterLeaderMotor, shooterFollowerMotor);
     }
 }
