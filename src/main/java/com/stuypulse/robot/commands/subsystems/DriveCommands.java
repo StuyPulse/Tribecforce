@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.commands.subsystems;
 
 import static org.wpilib.units.Units.Meters;
@@ -63,14 +64,17 @@ public interface DriveCommands {
                         DriverConstants.Driver.Drive.POWER,
                         DriverConstants.DriveConstraints.MAX_VELOCITY,
                         DriverConstants.DriveConstraints.MAX_ACCEL,
-                        DriverConstants.Driver.Drive.RC);
+                        DriverConstants.Driver.Drive.RC,
+                        DriverConstants.Driver.Drive.X_SIGN,
+                        DriverConstants.Driver.Drive.Y_SIGN);
         DriveTurnInputProcessor driveTurnInputProcessor =
                 new DriveTurnInputProcessor(
                         driver,
                         DriverConstants.Driver.Turn.DEADBAND,
                         DriverConstants.Driver.Turn.POWER,
                         DriverConstants.DriveConstraints.MAX_ANGULAR_VEL,
-                        DriverConstants.Driver.Turn.RC);
+                        DriverConstants.Driver.Turn.RC,
+                        DriverConstants.Driver.Turn.SIGN);
 
         return swerve.runRepeatedly(
                         () -> {

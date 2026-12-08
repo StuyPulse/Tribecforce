@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.util.swerve;
 
 import static org.wpilib.units.Units.MetersPerSecond;
@@ -59,6 +60,9 @@ public class DriveInputProcessor {
     private final LinearFilter xLowPassFilter;
     private final LinearFilter yLowPassFilter;
 
+    private final byte xSign;
+    private final byte ySign;
+
     /** The speed vector after the full processing and filtering. */
     private Translation2d processedSpeed;
 
@@ -76,6 +80,8 @@ public class DriveInputProcessor {
      * @param maxVelocity The maximum velocity to scale the input to
      * @param maxAcceleration The maximum acceleration to apply to the input
      * @param rc The time constant for the low pass filter (seconds)
+     * @param xSign Either -1 or 1, sign to apply to the x input of the left stick when processing
+     * @param ySign Either -1 or 1, sign to apply to the y input of the left stick when processing
      */
     public DriveInputProcessor(
             CommandGamepad controller,
@@ -83,11 +89,15 @@ public class DriveInputProcessor {
             double power,
             LinearVelocity maxVelocity,
             LinearAcceleration maxAcceleration,
-            double rc) {
+            double rc,
+            byte xSign,
+            byte ySign) {
         this.controller = controller;
         this.deadband = deadband;
         this.power = power;
         this.maxVelocity = maxVelocity;
+        this.xSign = xSign;
+        this.ySign = ySign;
 
         this.xRateLimiter = new SlewRateLimiter(maxAcceleration.in(MetersPerSecondPerSecond));
         this.yRateLimiter = new SlewRateLimiter(maxAcceleration.in(MetersPerSecondPerSecond));
@@ -103,7 +113,8 @@ public class DriveInputProcessor {
      * @return This instance of the class
      */
     private DriveInputProcessor getDriverInputAsVelocity() {
-        this.processedSpeed = new Translation2d(-controller.getLeftY(), -controller.getLeftX());
+        this.processedSpeed =
+                new Translation2d(ySign * controller.getLeftY(), xSign * controller.getLeftX());
         return this;
     }
 
