@@ -131,7 +131,8 @@ public interface TurretConstants {
                                 false,
                                 false,
                                 TurretSettings.SoftwareLimit.FORWARD_MAX_ROTATIONS,
-                                TurretSettings.SoftwareLimit.BACKWARDS_MAX_ROTATIONS);
+                                TurretSettings.SoftwareLimit.BACKWARDS_MAX_ROTATIONS)
+                        .withNeutralMode(NeutralModeValue.Brake);
         CANCoderConfig ENCODER_17T_CONFIG =
                 new CANCoderConfig()
                         .withSensorDirection(SensorDirectionValue.CounterClockwise_Positive)

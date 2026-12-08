@@ -31,7 +31,6 @@ import com.stuypulse.robot.subsystems.superstructure.Superstructure;
 import com.stuypulse.robot.subsystems.superstructure.hood.Hood;
 import com.stuypulse.robot.subsystems.superstructure.hood.HoodIO;
 import com.stuypulse.robot.subsystems.superstructure.hood.HoodIOReal;
-import com.stuypulse.robot.subsystems.superstructure.hood.HoodIOSim;
 import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter;
 import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIO;
 import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIOReal;

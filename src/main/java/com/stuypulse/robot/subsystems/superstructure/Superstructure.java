@@ -34,6 +34,7 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.units.measure.*;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 public class Superstructure extends PeriodicSubsystem {
@@ -41,7 +42,7 @@ public class Superstructure extends PeriodicSubsystem {
     private final Shooter shooter;
     private final Turret turret;
     private final Supplier<Pose2d> swervePoseSupplier;
-    private final Supplier<Boolean> driverMovingSupplier;
+    private final BooleanSupplier driverMovingSupplier;
     private final Supplier<ChassisVelocities> swerveVelocitySupplier;
 
     private SuperstructureState superstructureState;
@@ -55,7 +56,7 @@ public class Superstructure extends PeriodicSubsystem {
             Shooter shooter,
             Turret turret,
             Swerve swerve,
-            Supplier<Boolean> driverMovingSupplier) {
+            BooleanSupplier driverMovingSupplier) {
         this.hood = hood;
         this.shooter = shooter;
         this.turret = turret;
@@ -64,7 +65,6 @@ public class Superstructure extends PeriodicSubsystem {
         this.swerveVelocitySupplier = swerve::getVelocities;
         this.driverMovingSupplier = driverMovingSupplier;
 
-        // TODO: add states
         this.superstructureState = SuperstructureState.STOW;
 
         this.interpolator = new InterpolationCalculator(this::getTurretPose);
@@ -185,8 +185,8 @@ public class Superstructure extends PeriodicSubsystem {
             case KB -> TurretConstants.TurretSettings.KB;
             default -> turret.getTurretAngle();
         };
-        turret.runTargetPosition(turretTargetAngle, driverMovingSupplier.get(), swerveVelocitySupplier.get().omega);
-        if (turret.getState() == TurretState.IDLE || !GlobalSettings.EnabledSubsystems.TURRET.get()) {
+        turret.runTargetPosition(turretTargetAngle, driverMovingSupplier.getAsBoolean(), swerveVelocitySupplier.get().omega);
+        if (turret.getState() == TurretState.IDLE || !GlobalSettings.EnabledSubsystems.TURRET.getAsBoolean()) {
             turret.runTurretStop();
         }
 
@@ -204,7 +204,7 @@ public class Superstructure extends PeriodicSubsystem {
             default -> RPM.zero();
         };
         shooter.runTargetVelocity(shooterTargetVelocity);
-        if (shooter.getState() == ShooterState.STOP || !GlobalSettings.EnabledSubsystems.SHOOTER.get()) {
+        if (shooter.getState() == ShooterState.STOP || !GlobalSettings.EnabledSubsystems.SHOOTER.getAsBoolean()) {
             shooter.runShooterStop();
         }
 
@@ -238,7 +238,7 @@ public class Superstructure extends PeriodicSubsystem {
                 }
             }
         }
-        if (hood.getState() == HoodState.IDLE || !GlobalSettings.EnabledSubsystems.HOOD.get()) {
+        if (hood.getState() == HoodState.IDLE || !GlobalSettings.EnabledSubsystems.HOOD.getAsBoolean()) {
             hood.runHoodStop();
         }
     }
