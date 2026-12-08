@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.subsystems.superstructure;
 
 import static org.wpilib.units.Units.*;
@@ -14,8 +15,8 @@ import com.stuypulse.robot.subsystems.superstructure.hood.Hood.HoodState;
 import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodSettings;
 import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodSettings.Angles;
 import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter;
-import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterConstants.ShooterSettings;
 import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter.ShooterState;
+import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterConstants.ShooterSettings;
 import com.stuypulse.robot.subsystems.superstructure.turret.Turret;
 import com.stuypulse.robot.subsystems.superstructure.turret.Turret.TurretState;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants;
@@ -27,7 +28,6 @@ import com.stuypulse.robot.util.superstructure.InterpolationCalculator;
 import com.stuypulse.robot.util.superstructure.SOTMCalculator;
 import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
 
-import org.littletonrobotics.junction.AutoLogOutput;
 import org.wpilib.command3.Command;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -36,6 +36,7 @@ import org.wpilib.units.measure.*;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import org.littletonrobotics.junction.AutoLogOutput;
 
 public class Superstructure extends PeriodicSubsystem {
     private final Hood hood;
@@ -68,14 +69,16 @@ public class Superstructure extends PeriodicSubsystem {
         this.superstructureState = SuperstructureState.STOW;
 
         this.interpolator = new InterpolationCalculator(this::getTurretPose);
-        this.sotmCalculator = new SOTMCalculator(
-                interpolator,
-                hood.getHoodAngle(),
-                shooter.getShooterVelocity(),
-                this::getTurretPose,
-                swerve::getPose,
-                swerve::getVelocities);
-        this.constraintCalculator = new ConstraintCalculator(this::getTurretPose, swervePoseSupplier);
+        this.sotmCalculator =
+                new SOTMCalculator(
+                        interpolator,
+                        hood.getHoodAngle(),
+                        shooter.getShooterVelocity(),
+                        this::getTurretPose,
+                        swerve::getPose,
+                        swerve::getVelocities);
+        this.constraintCalculator =
+                new ConstraintCalculator(this::getTurretPose, swervePoseSupplier);
     }
 
     // STATE
@@ -97,8 +100,8 @@ public class Superstructure extends PeriodicSubsystem {
         private final ShooterState shooterState;
         private final TurretState turretState;
 
-        private SuperstructureState(HoodState hoodState, ShooterState shooterState,
-                TurretState TurretState) {
+        private SuperstructureState(
+                HoodState hoodState, ShooterState shooterState, TurretState TurretState) {
             this.hoodState = hoodState;
             this.shooterState = shooterState;
             this.turretState = TurretState;
@@ -131,8 +134,9 @@ public class Superstructure extends PeriodicSubsystem {
 
     public Command commandSuperstructureState(SuperstructureState state) {
         return run(coroutine -> {
-            setState(state);
-        }).named("Set " + getName() + " state to " + state);
+                    setState(state);
+                })
+                .named("Set " + getName() + " state to " + state);
     }
 
     // TURRET
@@ -157,12 +161,21 @@ public class Superstructure extends PeriodicSubsystem {
 
     @AutoLogOutput(key = "Superstructure/Turret/Ready To Shoot")
     private boolean turretReadyToShoot() {
-        return turret.readyToShoot(getTurretPose().getTranslation().getDistance(
-                FieldConstants.HUB_CENTER.getTranslation()) > TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get());
+        return turret.readyToShoot(
+                getTurretPose()
+                                .getTranslation()
+                                .getDistance(FieldConstants.HUB_CENTER.getTranslation())
+                        > TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get());
     }
 
     public boolean shouldStop() {
-        return superstructureState == SuperstructureState.SOTM && constraintCalculator.isOutsideAllianceZone() && !Robot.isAutonomous();
+        return superstructureState == SuperstructureState.SOTM
+                && constraintCalculator.isOutsideAllianceZone()
+                && !Robot.isAutonomous();
+    }
+
+    public boolean readyToShoot() {
+        return turretReadyToShoot() && hood.readyToShoot() && shooter.readyToShoot();
     }
 
     @Override
@@ -173,39 +186,46 @@ public class Superstructure extends PeriodicSubsystem {
     @Override
     public void periodicAfterScheduler() {
         // TURRET
-        Angle turretTargetAngle = switch (turret.getState()) {
-            case ZERO -> Rotations.zero();
-            case SCORE -> getTurretAngleToTarget(FieldConstants.HUB_CENTER);
-            case SOTM -> sotmCalculator.calculateTurretAngleSOTM();
-            case FOTM -> sotmCalculator.calculateTurretAngleFOTM();
-            case FERRY ->
-                getTurretAngleToTarget(
-                        FieldConstants.getFerryZonePose(swervePoseSupplier.get()));
-            case LEFT_CORNER -> TurretConstants.TurretSettings.LEFT_CORNER;
-            case RIGHT_CORNER -> TurretConstants.TurretSettings.RIGHT_CORNER;
-            case KB -> TurretConstants.TurretSettings.KB;
-            default -> turret.getTurretAngle();
-        };
-        turret.runTargetPosition(turretTargetAngle, driverMovingSupplier.getAsBoolean(), swerveVelocitySupplier.get().omega);
-        if (turret.getState() == TurretState.IDLE || !GlobalSettings.EnabledSubsystems.TURRET.getAsBoolean()) {
+        Angle turretTargetAngle =
+                switch (turret.getState()) {
+                    case ZERO -> Rotations.zero();
+                    case SCORE -> getTurretAngleToTarget(FieldConstants.HUB_CENTER);
+                    case SOTM -> sotmCalculator.calculateTurretAngleSOTM();
+                    case FOTM -> sotmCalculator.calculateTurretAngleFOTM();
+                    case FERRY ->
+                            getTurretAngleToTarget(
+                                    FieldConstants.getFerryZonePose(swervePoseSupplier.get()));
+                    case LEFT_CORNER -> TurretConstants.TurretSettings.LEFT_CORNER;
+                    case RIGHT_CORNER -> TurretConstants.TurretSettings.RIGHT_CORNER;
+                    case KB -> TurretConstants.TurretSettings.KB;
+                    default -> turret.getTurretAngle();
+                };
+        turret.runTargetPosition(
+                turretTargetAngle,
+                driverMovingSupplier.getAsBoolean(),
+                swerveVelocitySupplier.get().omega);
+        if (turret.getState() == TurretState.IDLE
+                || !GlobalSettings.EnabledSubsystems.TURRET.getAsBoolean()) {
             turret.runTurretStop();
         }
 
         // SHOOTER
-        AngularVelocity shooterTargetVelocity = switch (shooter.getState()) {
-            case MANUAL_OVERRIDE -> RPM.of(ShooterSettings.Setpoints.MANUAL_OVERRIDE.get());
-            case FERRY -> interpolator.getInterpolatedFerryRPM();
-            case REVERSE -> ShooterSettings.Setpoints.REVERSE;
-            case KB -> ShooterSettings.Setpoints.KB;
-            case LEFT_CORNER -> ShooterSettings.Setpoints.LEFT_CORNER;
-            case RIGHT_CORNER -> ShooterSettings.Setpoints.RIGHT_CORNER;
-            case INTERPOLATION -> interpolator.getInterpolatedShotRPM();
-            case SOTM -> sotmCalculator.calculateShooterRPMSOTM();
-            case FOTM -> sotmCalculator.calculateShooterRPMFOTM();
-            default -> RPM.zero();
-        };
+        AngularVelocity shooterTargetVelocity =
+                switch (shooter.getState()) {
+                    case MANUAL_OVERRIDE -> RPM.of(ShooterSettings.Setpoints.MANUAL_OVERRIDE.get());
+                    case FERRY -> interpolator.getInterpolatedFerryRPM();
+                    case REVERSE -> ShooterSettings.Setpoints.REVERSE;
+                    case KB -> ShooterSettings.Setpoints.KB;
+                    case LEFT_CORNER -> ShooterSettings.Setpoints.LEFT_CORNER;
+                    case RIGHT_CORNER -> ShooterSettings.Setpoints.RIGHT_CORNER;
+                    case INTERPOLATION -> interpolator.getInterpolatedShotRPM();
+                    case SOTM -> sotmCalculator.calculateShooterRPMSOTM();
+                    case FOTM -> sotmCalculator.calculateShooterRPMFOTM();
+                    default -> RPM.zero();
+                };
         shooter.runTargetVelocity(shooterTargetVelocity);
-        if (shooter.getState() == ShooterState.STOP || !GlobalSettings.EnabledSubsystems.SHOOTER.getAsBoolean()) {
+        if (shooter.getState() == ShooterState.STOP
+                || !GlobalSettings.EnabledSubsystems.SHOOTER.getAsBoolean()) {
             shooter.runShooterStop();
         }
 
@@ -217,8 +237,7 @@ public class Superstructure extends PeriodicSubsystem {
             case KB -> hood.runHoodPosition(Angles.KB);
             case LEFT_CORNER -> hood.runHoodPosition(Angles.LEFT_CORNER);
             case RIGHT_CORNER -> hood.runHoodPosition(Angles.RIGHT_CORNER);
-            case INTERPOLATION ->
-                hood.runHoodPosition(interpolator.getInterpolatedShotAngle());
+            case INTERPOLATION -> hood.runHoodPosition(interpolator.getInterpolatedShotAngle());
             case SOTM -> hood.runHoodPosition(sotmCalculator.calculateHoodAngleSOTM());
             case FOTM -> hood.runHoodPosition(sotmCalculator.calculateHoodAngleFOTM());
             case IDLE -> hood.runHoodStop();
@@ -239,7 +258,8 @@ public class Superstructure extends PeriodicSubsystem {
                 }
             }
         }
-        if (hood.getState() == HoodState.IDLE || !GlobalSettings.EnabledSubsystems.HOOD.getAsBoolean()) {
+        if (hood.getState() == HoodState.IDLE
+                || !GlobalSettings.EnabledSubsystems.HOOD.getAsBoolean()) {
             hood.runHoodStop();
         }
     }
