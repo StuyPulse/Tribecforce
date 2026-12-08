@@ -186,7 +186,7 @@ public class Superstructure extends PeriodicSubsystem {
             default -> turret.getTurretAngle();
         };
         turret.runTargetPosition(turretTargetAngle, driverMovingSupplier.get(), swerveVelocitySupplier.get().omega);
-        if (turret.getState().equals(TurretState.IDLE)) {
+        if (turret.getState() == TurretState.IDLE || !GlobalSettings.EnabledSubsystems.TURRET.get()) {
             turret.runTurretStop();
         }
 
@@ -204,7 +204,7 @@ public class Superstructure extends PeriodicSubsystem {
             default -> RPM.zero();
         };
         shooter.runTargetVelocity(shooterTargetVelocity);
-        if (shooter.getState().equals(ShooterState.STOP)) {
+        if (shooter.getState() == ShooterState.STOP || !GlobalSettings.EnabledSubsystems.SHOOTER.get()) {
             shooter.runShooterStop();
         }
 
@@ -238,7 +238,7 @@ public class Superstructure extends PeriodicSubsystem {
                 }
             }
         }
-        if (!GlobalSettings.EnabledSubsystems.HOOD.get()) {
+        if (hood.getState() == HoodState.IDLE || !GlobalSettings.EnabledSubsystems.HOOD.get()) {
             hood.runHoodStop();
         }
     }
