@@ -29,60 +29,43 @@ import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
 
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.wpilib.command3.Command;
-import org.wpilib.command3.StateMachine;
-import org.wpilib.command3.Trigger;
-import org.wpilib.command3.StateMachine.State;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.units.measure.*;
 
-import java.util.EnumMap;
 import java.util.function.Supplier;
 
 public class Superstructure extends PeriodicSubsystem {
-    private final Turret turret;
-    private final Shooter shooter;
     private final Hood hood;
+    private final Shooter shooter;
+    private final Turret turret;
     private final Supplier<Pose2d> swervePoseSupplier;
     private final Supplier<Boolean> driverMovingSupplier;
     private final Supplier<ChassisVelocities> swerveVelocitySupplier;
 
-    private final StateMachine stateMachine;
     private SuperstructureState superstructureState;
-    private final EnumMap<SuperstructureState, State> machineStates;
 
     private final SOTMCalculator sotmCalculator;
     private final InterpolationCalculator interpolator;
     private final ConstraintCalculator constraintCalculator;
 
     public Superstructure(
-            Turret turret,
-            Shooter shooter,
             Hood hood,
+            Shooter shooter,
+            Turret turret,
             Swerve swerve,
             Supplier<Boolean> driverMovingSupplier) {
-        this.turret = turret;
-        this.shooter = shooter;
         this.hood = hood;
+        this.shooter = shooter;
+        this.turret = turret;
 
         this.swervePoseSupplier = swerve::getPose;
         this.swerveVelocitySupplier = swerve::getVelocities;
         this.driverMovingSupplier = driverMovingSupplier;
 
         // TODO: add states
-        this.stateMachine = new StateMachine("SuperstructureOrchestrator");
         this.superstructureState = SuperstructureState.STOW;
-        this.machineStates = new EnumMap<>(SuperstructureState.class);
-        for (SuperstructureState superstructureState : SuperstructureState.values()) {
-            State stateMachineState = stateMachine.addState(Command.noRequirements(coroutine -> {
-                hood.setState(superstructureState.getHoodState());
-                shooter.setState(superstructureState.getShooterState());
-                turret.setState(superstructureState.getTurretState());
-            }).named("SuperstructureSetState" + superstructureState));
-            machineStates.put(superstructureState, stateMachineState);
-        }
-        this.configureStateMachine(swerve);
 
         this.interpolator = new InterpolationCalculator(this::getTurretPose);
         this.sotmCalculator = new SOTMCalculator(
@@ -134,15 +117,22 @@ public class Superstructure extends PeriodicSubsystem {
         }
     }
 
-    private void configureStateMachine(Swerve swerve) {
-        this.stateMachine.setInitialState(machineStates.get(SuperstructureState.STOW));
-        machineStates.get(SuperstructureState.SOTM)
-                .switchTo(machineStates.get(SuperstructureState.STOW))
-                .when(() -> constraintCalculator.isOutsideAllianceZone() && Robot.isAutonomous());
+    @AutoLogOutput(key = "Superstructure/State")
+    public SuperstructureState getState() {
+        return this.superstructureState;
     }
 
-    public void setStateWhen(SuperstructureState state, Trigger condition) {
-        stateMachine.switchFromAny().to(machineStates.get(state)).when(condition);
+    private void setState(SuperstructureState state) {
+        this.superstructureState = state;
+        hood.setState(state.getHoodState());
+        shooter.setState(state.getShooterState());
+        turret.setState(state.getTurretState());
+    }
+
+    public Command commandState(SuperstructureState state) {
+        return run(coroutine -> {
+            setState(state);
+        }).named("SetSuperstructureState" + state.name());
     }
 
     // TURRET
@@ -173,6 +163,9 @@ public class Superstructure extends PeriodicSubsystem {
 
     @Override
     public void periodic() {
+        if (superstructureState == SuperstructureState.SOTM && constraintCalculator.isOutsideAllianceZone() && Robot.isAutonomous()) {
+            setState(SuperstructureState.STOW);
+        };
         // yes
     }
 

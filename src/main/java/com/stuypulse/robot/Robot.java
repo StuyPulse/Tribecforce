@@ -20,6 +20,19 @@ import com.stuypulse.robot.subsystems.spindexer.Spindexer;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOSim;
+import com.stuypulse.robot.subsystems.superstructure.Superstructure;
+import com.stuypulse.robot.subsystems.superstructure.hood.Hood;
+import com.stuypulse.robot.subsystems.superstructure.hood.HoodIO;
+import com.stuypulse.robot.subsystems.superstructure.hood.HoodIOReal;
+import com.stuypulse.robot.subsystems.superstructure.hood.HoodIOSim;
+import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter;
+import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIO;
+import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIOReal;
+import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIOSim;
+import com.stuypulse.robot.subsystems.superstructure.turret.Turret;
+import com.stuypulse.robot.subsystems.superstructure.turret.TurretIO;
+import com.stuypulse.robot.subsystems.superstructure.turret.TurretIOReal;
+import com.stuypulse.robot.subsystems.superstructure.turret.TurretIOSim;
 import com.stuypulse.robot.subsystems.swerve.GyroIO;
 import com.stuypulse.robot.subsystems.swerve.GyroIOPigeon2;
 import com.stuypulse.robot.subsystems.swerve.ModuleIO;
@@ -61,22 +74,25 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 /**
  * Robot Class
  *
- * <p>This is the main class for robot code, instantiated in {@link com.stuypulse.robot.Main} It
- * extends TimedRobot, meaning that the methods in this class are called automatically during
+ * <p>
+ * This is the main class for robot code, instantiated in
+ * {@link com.stuypulse.robot.Main} It
+ * extends TimedRobot, meaning that the methods in this class are called
+ * automatically during
  * specific states of the robot.
  */
 public class Robot extends LoggedOpModeRobot {
-    private static final Alert allianceMissing =
-            new Alert(
-                    "MissingAllianceWarning",
-                    "Alliance optional has no value present",
-                    Alert.Level.MEDIUM);
+    private static final Alert allianceMissing = new Alert(
+            "MissingAllianceWarning",
+            "Alliance optional has no value present",
+            Alert.Level.MEDIUM);
 
     /**
      * Checks the alliance the robot is on
      *
-     * @return true if the robot is on the blue alliance, false if the robot is on the red alliance,
-     *     and false if alliance cannot be determined.
+     * @return true if the robot is on the blue alliance, false if the robot is on
+     *         the red alliance,
+     *         and false if alliance cannot be determined.
      */
     public static boolean isBlue() {
         final Optional<Alliance> alliance = MatchState.getAlliance();
@@ -90,8 +106,15 @@ public class Robot extends LoggedOpModeRobot {
     }
 
     // Gamepads
-    public final CommandGamepad driver =
-            new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic controller
+    public final CommandGamepad driver = new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic
+                                                                                                  // controller
+
+    private boolean driverMoving() {
+        return Math.abs(driver.getLeftX()) > DriverConstants.Driver.Drive.DEADBAND ||
+                Math.abs(driver.getLeftY()) > DriverConstants.Driver.Drive.DEADBAND ||
+                Math.abs(driver.getRightX()) > DriverConstants.Driver.Drive.DEADBAND;
+    }
+
     public final Swerve swerve;
     public final Vision vision;
     public final Handoff handoff;
@@ -106,13 +129,12 @@ public class Robot extends LoggedOpModeRobot {
         EnumMap<Camera, VisionIO> visionIOMap = new EnumMap<>(Camera.class);
         switch (GlobalSettings.CURRENT_MODE) {
             case REAL -> {
-                swerve =
-                        new Swerve(
-                                new GyroIOPigeon2(),
-                                new ModuleIOTalonFX(TunerConstants.FrontLeft),
-                                new ModuleIOTalonFX(TunerConstants.FrontRight),
-                                new ModuleIOTalonFX(TunerConstants.BackLeft),
-                                new ModuleIOTalonFX(TunerConstants.BackRight));
+                swerve = new Swerve(
+                        new GyroIOPigeon2(),
+                        new ModuleIOTalonFX(TunerConstants.FrontLeft),
+                        new ModuleIOTalonFX(TunerConstants.FrontRight),
+                        new ModuleIOTalonFX(TunerConstants.BackLeft),
+                        new ModuleIOTalonFX(TunerConstants.BackRight));
                 for (Camera camera : VisionConstants.Camera.values()) {
                     visionIOMap.put(
                             camera,
@@ -125,16 +147,19 @@ public class Robot extends LoggedOpModeRobot {
 
                 handoff = new Handoff(new HandoffIOReal());
                 spindexer = new Spindexer(new SpindexerIOReal());
+
+                new Superstructure(new Hood(new HoodIOReal()), new Shooter(new ShooterIOReal()),
+                        new Turret(new TurretIOReal()), swerve, this::driverMoving);
             }
 
             case SIM -> {
-                swerve =
-                        new Swerve(
-                                new GyroIO() {},
-                                new ModuleIOSim(TunerConstants.FrontLeft),
-                                new ModuleIOSim(TunerConstants.FrontRight),
-                                new ModuleIOSim(TunerConstants.BackLeft),
-                                new ModuleIOSim(TunerConstants.BackRight));
+                swerve = new Swerve(
+                        new GyroIO() {
+                        },
+                        new ModuleIOSim(TunerConstants.FrontLeft),
+                        new ModuleIOSim(TunerConstants.FrontRight),
+                        new ModuleIOSim(TunerConstants.BackLeft),
+                        new ModuleIOSim(TunerConstants.BackRight));
                 for (Camera camera : Camera.values()) {
                     visionIOMap.put(
                             camera,
@@ -144,22 +169,34 @@ public class Robot extends LoggedOpModeRobot {
 
                 handoff = new Handoff(new HandoffIOSim());
                 spindexer = new Spindexer(new SpindexerIOSim());
+
+                new Superstructure(new Hood(new HoodIO() {}), new Shooter(new ShooterIOSim()),
+                        new Turret(new TurretIOSim()), swerve, this::driverMoving);
             }
 
             default -> {
-                swerve =
-                        new Swerve(
-                                new GyroIO() {},
-                                new ModuleIO() {},
-                                new ModuleIO() {},
-                                new ModuleIO() {},
-                                new ModuleIO() {});
+                swerve = new Swerve(
+                        new GyroIO() {
+                        },
+                        new ModuleIO() {
+                        },
+                        new ModuleIO() {
+                        },
+                        new ModuleIO() {
+                        },
+                        new ModuleIO() {
+                        });
                 for (Camera camera : Camera.values()) {
-                    visionIOMap.put(camera, new VisionIO() {});
+                    visionIOMap.put(camera, new VisionIO() {
+                    });
                 }
 
-                handoff = new Handoff(new HandoffIO() {});
-                spindexer = new Spindexer(new SpindexerIO() {});
+                handoff = new Handoff(new HandoffIO() {
+                });
+                spindexer = new Spindexer(new SpindexerIO() {
+                });
+                new Superstructure(new Hood(new HoodIO() {}), new Shooter(new ShooterIO() {}),
+                        new Turret(new TurretIO() {}), swerve, this::driverMoving);
             }
         }
         vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
@@ -277,7 +314,7 @@ public class Robot extends LoggedOpModeRobot {
         defaultScheduler.run();
         PeriodicSubsystem.runAllPeriodicAfterScheduler();
     }
-    
+
     @Override
     public void simulationPeriodic() {
         BatterySimulation.updateBatterySim();
