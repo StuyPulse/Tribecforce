@@ -28,6 +28,7 @@ import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOSim;
 import com.stuypulse.robot.subsystems.superstructure.Superstructure;
+import com.stuypulse.robot.subsystems.superstructure.Superstructure.SuperstructureState;
 import com.stuypulse.robot.subsystems.superstructure.hood.Hood;
 import com.stuypulse.robot.subsystems.superstructure.hood.HoodIO;
 import com.stuypulse.robot.subsystems.superstructure.hood.HoodIOReal;
@@ -58,6 +59,7 @@ import com.stuypulse.robot.util.PeriodicSubsystem;
 import com.stuypulse.robot.util.robotsimulation.BatterySimulation;
 
 import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.Trigger;
 import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.command3.sysid.SysIdRoutine;
 import org.wpilib.command3.sysid.SysIdRoutine.Direction;
@@ -126,6 +128,7 @@ public class Robot extends LoggedOpModeRobot {
     public final Intake intake;
     public final Handoff handoff;
     public final Spindexer spindexer;
+    public final Superstructure superstructure;
 
     public final Scheduler defaultScheduler;
 
@@ -156,7 +159,7 @@ public class Robot extends LoggedOpModeRobot {
                 handoff = new Handoff(new HandoffIOReal());
                 spindexer = new Spindexer(new SpindexerIOReal());
 
-                new Superstructure(new Hood(new HoodIOReal()), new Shooter(new ShooterIOReal()),
+                superstructure = new Superstructure(new Hood(new HoodIOReal()), new Shooter(new ShooterIOReal()),
                         new Turret(new TurretIOReal()), swerve, this::driverMoving);
             }
 
@@ -179,7 +182,8 @@ public class Robot extends LoggedOpModeRobot {
                 handoff = new Handoff(new HandoffIOSim());
                 spindexer = new Spindexer(new SpindexerIOSim());
 
-                new Superstructure(new Hood(new HoodIO() {}), new Shooter(new ShooterIOSim()),
+                superstructure = new Superstructure(new Hood(new HoodIO() {
+                }), new Shooter(new ShooterIOSim()),
                         new Turret(new TurretIOSim()), swerve, this::driverMoving);
             }
 
@@ -199,14 +203,18 @@ public class Robot extends LoggedOpModeRobot {
                     visionIOMap.put(camera, new VisionIO() {
                     });
                 }
-                intake = new Intake(new IntakeIO() {});
+                intake = new Intake(new IntakeIO() {
+                });
 
                 handoff = new Handoff(new HandoffIO() {
                 });
                 spindexer = new Spindexer(new SpindexerIO() {
                 });
-                new Superstructure(new Hood(new HoodIO() {}), new Shooter(new ShooterIO() {}),
-                        new Turret(new TurretIO() {}), swerve, this::driverMoving);
+                superstructure = new Superstructure(new Hood(new HoodIO() {
+                }), new Shooter(new ShooterIO() {
+                }),
+                        new Turret(new TurretIO() {
+                        }), swerve, this::driverMoving);
             }
         }
         vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
@@ -278,29 +286,24 @@ public class Robot extends LoggedOpModeRobot {
 
     private void configureDefaultCommands() {
         swerve.setDefaultCommand(DriveCommands.joystickDrive(swerve, driver));
+
+        new Trigger(superstructure::shouldStop).whileTrue(superstructure.commandSuperstructureState(SuperstructureState.STOW)
+                .alongWith(spindexer.commandSpindexerState(SpindexerState.STOP),
+                        handoff.commandHandoffState(HandoffState.STOP)).named("StopSuperstructure"));
     }
 
     private void configureButtonBindings() {
         driver.dpadUp().onTrue(DriveCommands.resetHeading(swerve, Rotation2d.ZERO));
 
         driver.faceUp()
-                .onTrue(
-                        handoff.commandHandoffState(HandoffState.FOWARD)
+                .onTrue(superstructure.commandSuperstructureState(SuperstructureState.INTERPOLATION).andThen(
+                        handoff.commandHandoffState(HandoffState.FOWARD))
                                 .andThen(spindexer.commandSpindexerState(SpindexerState.FORWARD))
-                                .named("forward"))
+                                .named("ShootInPlace"))
                 .onFalse(
                         handoff.commandHandoffState(HandoffState.STOP)
-                                .andThen(spindexer.commandSpindexerState(SpindexerState.STOP))
-                                .named("StopAfterForward"));
-        driver.faceDown()
-                .onTrue(
-                        handoff.commandHandoffState(HandoffState.REVERSE)
-                                .andThen(spindexer.commandSpindexerState(SpindexerState.REVERSE))
-                                .named("reverse"))
-                .onFalse(
-                        handoff.commandHandoffState(HandoffState.STOP)
-                                .andThen(spindexer.commandSpindexerState(SpindexerState.STOP))
-                                .named("StopAfterReverse"));
+                                .alongWith(spindexer.commandSpindexerState(SpindexerState.STOP))
+                                .named("StopShoot"));
     }
 
     private void configureAutons() {

@@ -79,7 +79,7 @@ public class Superstructure extends PeriodicSubsystem {
     }
 
     // STATE
-    enum SuperstructureState {
+    public enum SuperstructureState {
         STOW(HoodState.STOW, ShooterState.INTERPOLATION, TurretState.SCORE),
         MANUAL_OVERRIDE(HoodState.MANUAL_OVERRIDE, ShooterState.MANUAL_OVERRIDE, TurretState.SCORE),
         FERRY(HoodState.FERRY, ShooterState.FERRY, TurretState.FERRY),
@@ -129,7 +129,7 @@ public class Superstructure extends PeriodicSubsystem {
         turret.setState(state.getTurretState());
     }
 
-    public Command commandState(SuperstructureState state) {
+    public Command commandSuperstructureState(SuperstructureState state) {
         return run(coroutine -> {
             setState(state);
         }).named("Set " + getName() + " state to " + state);
@@ -161,11 +161,12 @@ public class Superstructure extends PeriodicSubsystem {
                 FieldConstants.HUB_CENTER.getTranslation()) > TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get());
     }
 
+    public boolean shouldStop() {
+        return superstructureState == SuperstructureState.SOTM && constraintCalculator.isOutsideAllianceZone() && !Robot.isAutonomous();
+    }
+
     @Override
     public void periodic() {
-        if (superstructureState == SuperstructureState.SOTM && constraintCalculator.isOutsideAllianceZone() && !Robot.isAutonomous()) {
-            setState(SuperstructureState.STOW);
-        };
         // yes
     }
 
