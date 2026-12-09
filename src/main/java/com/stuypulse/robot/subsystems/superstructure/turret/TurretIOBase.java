@@ -66,7 +66,7 @@ abstract class TurretIOBase implements TurretIO {
     }
 
     @Override
-    public void readInputs(TurretIOInputs inputs) {
+    public void updateInputs(TurretIOInputs inputs) {
         turretMotor.updateInputs(inputs.turretMotorInputs);
         BaseStatusSignal.refreshAll(turretMotorClosedLoopError, encoder17tPos, encoder18tPos);
         inputs.turretMotorClosedLoopError = turretMotorClosedLoopError.getValueAsDouble();

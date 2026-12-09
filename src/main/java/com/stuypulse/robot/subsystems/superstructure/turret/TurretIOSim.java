@@ -49,10 +49,10 @@ public class TurretIOSim extends TurretIOBase {
     }
 
     @Override
-    public void readInputs(TurretIOInputs inputs) {
+    public void updateInputs(TurretIOInputs inputs) {
         turretSim.update(GlobalSettings.DT);
         turretMotor.refresh();
 
-        super.readInputs(inputs);
+        super.updateInputs(inputs);
     }
 }

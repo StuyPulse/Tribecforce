@@ -121,7 +121,7 @@ public class Hood extends PeriodicSubsystem {
 
     @Override
     public void periodic() {
-        io.readInputs(inputs);
+        io.updateInputs(inputs);
         Logger.processInputs(getName(), inputs);
 
         // the hood sits on the lower hard stop at power-up

@@ -39,7 +39,7 @@ public interface HoodIO {
         Voltage voltage = Volts.zero();
     }
 
-    default void readInputs(HoodIOInputs inputs) {}
+    default void updateInputs(HoodIOInputs inputs) {}
 
     default void applyOutputs(HoodIOOutputs ouptuts) {}
 

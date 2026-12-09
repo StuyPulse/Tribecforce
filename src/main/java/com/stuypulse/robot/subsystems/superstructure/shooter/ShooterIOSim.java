@@ -43,11 +43,11 @@ public class ShooterIOSim extends ShooterIOBase {
     }
 
     @Override
-    public void readInputs(ShooterIOInputs inputs) {
+    public void updateInputs(ShooterIOInputs inputs) {
         shooterSim.update(GlobalSettings.DT);
         this.shooterLeaderMotor.refresh();
         this.shooterFollowerMotor.refresh();
 
-        super.readInputs(inputs);
+        super.updateInputs(inputs);
     }
 }

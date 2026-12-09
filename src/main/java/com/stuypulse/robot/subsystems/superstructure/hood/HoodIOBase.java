@@ -38,7 +38,7 @@ abstract class HoodIOBase implements HoodIO {
     }
 
     @Override
-    public void readInputs(HoodIOInputs inputs) {
+    public void updateInputs(HoodIOInputs inputs) {
         hoodMotor.updateInputs(inputs.motorInputs);
         BaseStatusSignal.refreshAll(hoodMotorClosedLoopError);
 

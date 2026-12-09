@@ -39,7 +39,7 @@ public interface TurretIO {
         Voltage feedForward = Volts.zero();
     }
 
-    default void readInputs(TurretIOInputs inputs) {}
+    default void updateInputs(TurretIOInputs inputs) {}
 
     default void applyOutputs(TurretIOOutputs outputs) {}
 

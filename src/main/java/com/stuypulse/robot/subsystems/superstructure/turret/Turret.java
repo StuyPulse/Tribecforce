@@ -168,7 +168,7 @@ public class Turret extends PeriodicSubsystem {
 
     @Override
     public void periodic() {
-        io.readInputs(inputs);
+        io.updateInputs(inputs);
         Logger.processInputs(getName(), inputs);
         if (!hasUsedAbsoluteEncoder) {
             io.seedTurretAngle(getVectorSpaceAngle());

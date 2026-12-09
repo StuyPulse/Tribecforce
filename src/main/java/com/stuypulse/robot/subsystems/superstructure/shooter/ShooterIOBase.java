@@ -25,7 +25,7 @@ abstract class ShooterIOBase implements ShooterIO {
     }
 
     @Override
-    public void readInputs(ShooterIOInputs inputs) {
+    public void updateInputs(ShooterIOInputs inputs) {
         shooterLeaderMotor.updateInputs(inputs.shooterLeaderInputs);
         shooterFollowerMotor.updateInputs(inputs.shooterFollowerInputs);
     }
