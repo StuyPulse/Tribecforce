@@ -163,26 +163,24 @@ public class LED extends PeriodicSubsystem {
                                 setState(LEDState.PASSING_TRENCH);
                             } else if (isTurretWrapping.getAsBoolean()) {
                                 setState(LEDState.TURRET_WRAPPING);
-                            } // else if (superstructure.getState() ==
-                            // SuperstructureState.LEFT_CORNER) {
-                            //    leds.changeState(LedState.LEFT_CORNER);
+                            } else if (superstructureState.get() == SuperstructureState.LEFT_CORNER) {
+                               setState(LEDState.LEFT_CORNER);
+                            } else if (superstructureState.get() ==
+                            SuperstructureState.RIGHT_CORNER) {
+                               setState(LEDState.RIGHT_CORNER);
+                            }
+                            else if (superstructureState.get() == SuperstructureState.KB) {
+                               setState(LEDState.KB_DISTANCE);
+                            }
+                            else if (superstructureState.get() == SuperstructureState.SOTM) {
+                               setState(LEDState.SOTM_ON);
+                            }
+                            else if (superstructureState.get() == SuperstructureState.FOTM) {
+                               setState(LEDState.FOTM_ON);
+                            }
+                            // else if (superstructure.getState() == SuperstructureState.STOW) {
+                            //     leds.changeState(LedState.RESET);
                             // }
-                            // else if (superstructure.getState() ==
-                            // SuperstructureState.RIGHT_CORNER) {
-                            //    leds.changeState(LedState.RIGHT_CORNER);
-                            // }
-                            // else if (superstructure.getState() == SuperstructureState.KB) {
-                            //    leds.changeState(LedState.KB_DISTANCE);
-                            // }
-                            // else if (superstructure.getState() == SuperstructureState.SOTM) {
-                            //    leds.changeState(LedState.SOTM_ON);
-                            // }
-                            // else if (superstructure.getState() == SuperstructureState.FOTM) {
-                            //    leds.changeState(LedState.FOTM_ON);
-                            // }
-                            // // else if (superstructure.getState() == SuperstructureState.STOW) {
-                            // //     leds.changeState(LedState.RESET);
-                            // // }
                             else if (intakePivotState.get() == PivotState.STOW) {
                                 setState(LEDState.INTAKE_STOW);
                             } else if (intakePivotState.get() == PivotState.DEPLOY) {
