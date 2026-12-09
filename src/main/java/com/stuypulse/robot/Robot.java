@@ -58,7 +58,6 @@ import com.stuypulse.robot.subsystems.vision.VisionConstants.CameraType;
 import com.stuypulse.robot.subsystems.vision.VisionIO;
 import com.stuypulse.robot.subsystems.vision.VisionIOLimelight;
 import com.stuypulse.robot.subsystems.vision.VisionIOPhoton;
-import com.stuypulse.robot.subsystems.vision.VisionIOPhotonSim;
 import com.stuypulse.robot.util.PeriodicSubsystem;
 import com.stuypulse.robot.util.robotsimulation.BatterySimulation;
 
@@ -185,11 +184,15 @@ public class Robot extends LoggedOpModeRobot {
                                 new ModuleIOSim(TunerConstants.FrontRight),
                                 new ModuleIOSim(TunerConstants.BackLeft),
                                 new ModuleIOSim(TunerConstants.BackRight));
+                // for (Camera camera : Camera.values()) {
+                //     visionIOMap.put(
+                //             camera,
+                //             new VisionIOPhotonSim(
+                //                     camera.getName(), camera.getRobotToCamera(),
+                // swerve::getPose));
+                // }
                 for (Camera camera : Camera.values()) {
-                    visionIOMap.put(
-                            camera,
-                            new VisionIOPhotonSim(
-                                    camera.getName(), camera.getRobotToCamera(), swerve::getPose));
+                    visionIOMap.put(camera, new VisionIO() {});
                 }
                 intake = new Intake(new IntakeIOSim());
 
