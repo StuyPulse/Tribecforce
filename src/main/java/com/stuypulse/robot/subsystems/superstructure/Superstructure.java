@@ -180,11 +180,18 @@ public class Superstructure extends PeriodicSubsystem {
 
     @Override
     public void periodic() {
-        // yes
+        // finally has a purpose
+        interpolator.clearMemoized();
+        constraintCalculator.clearMemoized();
     }
 
     @Override
     public void periodicAfterScheduler() {
+        if (superstructureState == SuperstructureState.SOTM) {
+            sotmCalculator.updateSOTMSolution();
+        } else if (superstructureState == SuperstructureState.FOTM) {
+            sotmCalculator.updateFOTMSolution();
+        }
         // TURRET
         Angle turretTargetAngle =
                 switch (turret.getState()) {
@@ -243,7 +250,7 @@ public class Superstructure extends PeriodicSubsystem {
             case IDLE -> hood.runHoodStop();
             case HOMING_UPPER -> {
                 if (hood.isStalling()) {
-                    hood.seedHoodPosition(HoodSettings.MAX_FROM_HORIZON);
+                    hood.seedHoodAtUpperHardStop();
                     hood.setState(HoodState.STOW);
                 } else {
                     hood.runHoodVoltage(HoodSettings.HOOD_HOMING_VOLTAGE);
@@ -251,7 +258,7 @@ public class Superstructure extends PeriodicSubsystem {
             }
             case HOMING_LOWER -> {
                 if (hood.isStalling()) {
-                    hood.seedHoodPosition(HoodSettings.MIN_FROM_HORIZON);
+                    hood.seedHoodAtLowerHardStop();
                     hood.setState(HoodState.STOW);
                 } else {
                     hood.runHoodVoltage(HoodSettings.HOOD_HOMING_VOLTAGE.unaryMinus());
