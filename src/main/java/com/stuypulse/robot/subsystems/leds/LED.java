@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.subsystems.leds;
 
 import com.stuypulse.robot.Robot;
@@ -22,7 +23,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
-
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -144,7 +144,8 @@ public class LED extends PeriodicSubsystem {
             BooleanSupplier isUnderTrench,
             BooleanSupplier isTurretWrapping,
             /* Supplier<SuperstructureState> superstructureState, */
-            IntSupplier maxTagCount, Supplier<PivotState> intakePivotState) {
+            IntSupplier maxTagCount,
+            Supplier<PivotState> intakePivotState) {
         return runRepeatedly(
                         () -> {
                             if (Robot.isDisabled()) {
@@ -183,11 +184,9 @@ public class LED extends PeriodicSubsystem {
                             // // }
                             else if (intakePivotState.get() == PivotState.STOW) {
                                 setState(LEDState.INTAKE_STOW);
+                            } else if (intakePivotState.get() == PivotState.DEPLOY) {
+                                setState(LEDState.INTAKE_DEPLOYED);
                             }
-                            else if (intakePivotState.get() == PivotState.DEPLOY) {
-                               setState(LEDState.INTAKE_DEPLOYED);
-                            }
-
                         })
                 .withPriority(Command.LOWEST_PRIORITY)
                 .named("LED Default Command");

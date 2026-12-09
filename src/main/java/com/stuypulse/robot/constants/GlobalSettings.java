@@ -10,6 +10,7 @@ import static org.wpilib.units.Units.*;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.units.measure.*;
 
+import java.util.function.BooleanSupplier;
 import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
 /** File containing non-subsystem settings for the robot. */
@@ -25,6 +26,11 @@ public interface GlobalSettings {
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Swerve", true);
         LoggedNetworkBoolean VISION =
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Vision", true);
+        LoggedNetworkBoolean HOOD =
+                new LoggedNetworkBoolean("Tuning/Enabled Subsystems/Hood", true);
+        LoggedNetworkBoolean SHOOTER =
+                new LoggedNetworkBoolean("Tuning/Enabled Subsystems/Shooter", true);
+        BooleanSupplier TURRET = () -> false;
         LoggedNetworkBoolean INTAKE =
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Intake", true);
         LoggedNetworkBoolean HANDOFF =

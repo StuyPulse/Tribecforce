@@ -103,7 +103,7 @@ public class Vision extends PeriodicSubsystem {
 
     /**
      * Returns the maximum number of tags seen by any camera in the last cycle.
-     * 
+     *
      * @return the maximum number of tags seen by any camera in the last cycle
      */
     public int getMaxTagCount() {
