@@ -7,6 +7,7 @@ package com.stuypulse.robot.subsystems.swerve;
 
 import static org.wpilib.units.Units.*;
 
+import com.stuypulse.robot.constants.FieldConstants;
 import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.constants.GlobalSettings.RobotMode;
 import com.stuypulse.robot.subsystems.vision.Vision.VisionConsumer;
@@ -181,6 +182,8 @@ public class Swerve extends PeriodicSubsystem {
         // Update gyro alert
         gyroDisconnectedAlert.set(
                 !gyroInputs.connected && GlobalSettings.CURRENT_MODE != RobotMode.SIM);
+
+        FieldConstants.FIELD_2D.setRobotPose(getPose());
     }
 
     /**
@@ -291,7 +294,7 @@ public class Swerve extends PeriodicSubsystem {
 
     /** Returns the measured chassis speeds of the robot. */
     @AutoLogOutput(key = "SwerveChassisSpeeds/Measured")
-    private ChassisVelocities getChassisSpeeds() {
+    public ChassisVelocities getVelocities() {
         return kinematics.toChassisVelocities(getModuleVelocities());
     }
 

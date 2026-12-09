@@ -191,7 +191,11 @@ public class Intake extends PeriodicSubsystem {
     }
 
     public Command stopRollersDeployed() {
-        return setStates(PivotState.DEPLOY, RollerState.STOP, "Intake Stop Rollers");
+        return setStates(PivotState.DEPLOY, RollerState.STOP, "Intake Stop Rollers Deployed");
+    }
+
+    public Command stopRollersSamePivot() {
+        return setStates(pivotState, RollerState.STOP, "Intake Stop Rollers");
     }
 
     public Command digest() {
@@ -205,5 +209,21 @@ public class Intake extends PeriodicSubsystem {
                     }
                 })
                 .named("Intake Digest");
+    }
+
+    public Command seedDeployed() {
+        return Command.noRequirements(coroutine -> {
+                    io.seedPivot(IntakeSettings.PIVOT_DEPLOY_ANGLE);
+                    this.pivotState = PivotState.DEPLOY;
+                })
+                .named("IntakeZeroDeployed");
+    }
+
+    public Command seedStowed() {
+        return Command.noRequirements(coroutine -> {
+                    io.seedPivot(IntakeSettings.PIVOT_STOW_ANGLE);
+                    this.pivotState = PivotState.STOW;
+                })
+                .named("IntakeSeedStowed");
     }
 }
