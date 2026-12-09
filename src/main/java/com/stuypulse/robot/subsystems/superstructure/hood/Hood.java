@@ -29,6 +29,8 @@ public class Hood extends PeriodicSubsystem {
     private final Debouncer hoodStallingDebouncer;
     private final Debouncer hoodAtToleranceDebouncer;
 
+    private boolean hasUsedAbsoluteEncoder = false;
+
     public Hood(HoodIO io) {
         this.io = io;
         this.inputs = new HoodIOInputsAutoLogged();
@@ -93,10 +95,6 @@ public class Hood extends PeriodicSubsystem {
 
     // IO SETTERS
 
-    public void seedHoodPosition(Angle position) {
-        io.seedHoodPosition(position);
-    }
-
     public void runHoodStop() {
         this.outputs.outputMode = HoodIOOutputMode.STOP;
     }
@@ -111,12 +109,26 @@ public class Hood extends PeriodicSubsystem {
         outputs.voltage = voltage;
     }
 
+    public void seedHoodAtUpperHardStop() {
+        io.seedHoodPosition(HoodSettings.MAX_FROM_HORIZON);
+    }
+
+    public void seedHoodAtLowerHardStop() {
+        io.seedHoodPosition(HoodSettings.MIN_FROM_HORIZON);
+    }
+
     // IO
 
     @Override
     public void periodic() {
         io.readInputs(inputs);
         Logger.processInputs(getName(), inputs);
+
+        // the hood sits on the lower hard stop at power-up
+        if (!hasUsedAbsoluteEncoder) {
+            seedHoodAtLowerHardStop();
+            hasUsedAbsoluteEncoder = true;
+        }
     }
 
     @Override

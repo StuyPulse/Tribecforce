@@ -21,11 +21,7 @@ abstract class HoodIOBase implements HoodIO {
     private final LoggedTalonFX hoodMotor;
 
     private final PositionVoltage controller;
-    private final VoltageOut homingUpperController;
-    private final VoltageOut homingLowerController;
-
-    private boolean hasUsedAbsoluteEncoder;
-
+    private final VoltageOut homingController;
     private final StatusSignal<Double> hoodMotorClosedLoopError;
 
     public HoodIOBase(LoggedTalonFX hoodMotor) {
@@ -34,10 +30,8 @@ abstract class HoodIOBase implements HoodIO {
         HoodConfigs.HOOD_MOTOR_CONFIG.configure(hoodMotor);
 
         controller = new PositionVoltage(0).withEnableFOC(true);
-        homingUpperController = new VoltageOut(0).withIgnoreSoftwareLimits(true);
-        homingLowerController = new VoltageOut(0).withIgnoreSoftwareLimits(true);
-
-        hasUsedAbsoluteEncoder = false;
+        homingController = new VoltageOut(HoodSettings.HOOD_HOMING_VOLTAGE.unaryMinus()).withIgnoreSoftwareLimits(true)
+                .withEnableFOC(true);
 
         hoodMotorClosedLoopError = hoodMotor.getClosedLoopError();
         hoodMotorClosedLoopError.setUpdateFrequency(50.0);
@@ -45,12 +39,6 @@ abstract class HoodIOBase implements HoodIO {
 
     @Override
     public void readInputs(HoodIOInputs inputs) {
-        // the hood sits on the lower hard stop at power-up
-        if (!hasUsedAbsoluteEncoder) {
-            seedHoodAtLowerHardStop();
-            hasUsedAbsoluteEncoder = true;
-        }
-
         hoodMotor.updateInputs(inputs.motorInputs);
         BaseStatusSignal.refreshAll(hoodMotorClosedLoopError);
 
@@ -65,9 +53,9 @@ abstract class HoodIOBase implements HoodIO {
             // positive voltage drives toward the upper stop, negative toward the lower stop
             case VOLTAGE -> {
                 if (outputs.voltage.in(Volts) >= 0) {
-                    hoodMotor.setControl(homingUpperController.withOutput(outputs.voltage));
+                    hoodMotor.setControl(homingController.withOutput(HoodSettings.HOOD_HOMING_VOLTAGE.unaryMinus()));
                 } else {
-                    hoodMotor.setControl(homingLowerController.withOutput(outputs.voltage));
+                    hoodMotor.setControl(homingController.withOutput(HoodSettings.HOOD_HOMING_VOLTAGE));
                 }
             }
 
@@ -78,13 +66,5 @@ abstract class HoodIOBase implements HoodIO {
     @Override
     public void seedHoodPosition(Angle position) {
         hoodMotor.setPosition(position);
-    }
-
-    public void seedHoodAtUpperHardStop() {
-        seedHoodPosition(HoodSettings.MAX_FROM_HORIZON);
-    }
-
-    public void seedHoodAtLowerHardStop() {
-        seedHoodPosition(HoodSettings.MIN_FROM_HORIZON);
     }
 }

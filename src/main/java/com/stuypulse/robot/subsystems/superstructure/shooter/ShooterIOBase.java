@@ -22,7 +22,6 @@ abstract class ShooterIOBase implements ShooterIO {
         shooterFollowerMotor.setControl(new Follower(shooterLeaderMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
         this.velocityController = new VelocityTorqueCurrentFOC(0.0);
-        new Follower(shooterLeaderMotor.getDeviceID(), MotorAlignmentValue.Opposed);
     }
 
     @Override
