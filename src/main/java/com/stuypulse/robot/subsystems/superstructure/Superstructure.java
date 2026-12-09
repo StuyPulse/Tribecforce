@@ -168,6 +168,30 @@ public class Superstructure extends PeriodicSubsystem {
                         > TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get());
     }
 
+    public boolean isTurretWrapping() {
+        return turret.isWrapping();
+    }
+
+    public boolean isUnderTrench() {
+        return constraintCalculator.isUnderTrench();
+    }
+
+    public boolean isInOpponentZone() {
+        return constraintCalculator.isInOpponentZone();
+    }
+
+    public boolean isBehindTower() {
+        return constraintCalculator.isBehindTower();
+    }
+
+    public boolean isBehindHub() {
+        return constraintCalculator.isBehindHub();
+    }
+
+    public boolean isOutsideAllianceZone() {
+        return constraintCalculator.isOutsideAllianceZone();
+    }
+
     public boolean shouldStop() {
         return superstructureState == SuperstructureState.SOTM
                 && constraintCalculator.isOutsideAllianceZone()

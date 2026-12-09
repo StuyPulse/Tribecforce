@@ -85,6 +85,11 @@ public class Turret extends PeriodicSubsystem {
                 inputs.encoder17tPosition, inputs.encoder18tPosition);
     }
 
+    @AutoLogOutput(key = "Superstructure/Turret/Is Wrapping")
+    public boolean isWrapping() {
+        return isWrapping;
+    }
+
     public boolean readyToShoot(boolean isFar) {
         double error =
                 inputs.turretMotorInputs.position.minus(outputs.targetPosition).in(Rotations);

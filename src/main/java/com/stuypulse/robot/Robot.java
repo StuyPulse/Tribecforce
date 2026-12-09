@@ -317,10 +317,13 @@ public class Robot extends LoggedOpModeRobot {
                 new LoggedNetworkBoolean("Tuning/Intake/SeedStowed", false);
         new Trigger(runSeedDeployed).onTrue(intake.seedDeployed());
         new Trigger(runSeedStowed).onTrue(intake.seedStowed());
-        // TODO: get actual suppliers
         leds.setDefaultCommand(
                 leds.defaultCommand(
-                        () -> false, () -> false, vision::getMaxTagCount, intake::getPivotState));
+                        superstructure::isUnderTrench,
+                        superstructure::isTurretWrapping,
+                        superstructure::getState,
+                        vision::getMaxTagCount,
+                        intake::getPivotState));
     }
 
     private void configureButtonBindings() {

@@ -11,6 +11,7 @@ import com.stuypulse.robot.subsystems.intake.Intake.PivotState;
 import com.stuypulse.robot.subsystems.leds.LEDConstants.LEDSettings;
 import com.stuypulse.robot.subsystems.leds.LEDIO.LEDIOOutputs;
 import com.stuypulse.robot.subsystems.leds.LEDIO.LEDPattern;
+import com.stuypulse.robot.subsystems.superstructure.Superstructure.SuperstructureState;
 import com.stuypulse.robot.subsystems.vision.VisionConstants.Camera;
 import com.stuypulse.robot.util.PeriodicSubsystem;
 
@@ -143,7 +144,7 @@ public class LED extends PeriodicSubsystem {
     public Command defaultCommand(
             BooleanSupplier isUnderTrench,
             BooleanSupplier isTurretWrapping,
-            /* Supplier<SuperstructureState> superstructureState, */
+            Supplier<SuperstructureState> superstructureState,
             IntSupplier maxTagCount,
             Supplier<PivotState> intakePivotState) {
         return runRepeatedly(
