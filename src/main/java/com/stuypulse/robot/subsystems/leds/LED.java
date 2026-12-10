@@ -137,7 +137,7 @@ public class LED extends PeriodicSubsystem {
     }
 
     public Command commandState(LEDState state) {
-        return run(c -> setState(state)).named("Set LED State");
+        return run(c -> setState(state)).named("Set" + getName() + " state to " + state);
     }
 
     /** TODO: add superstructure/turret state suppliers when they are implemented */
