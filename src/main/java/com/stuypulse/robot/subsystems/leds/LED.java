@@ -136,7 +136,7 @@ public class LED extends PeriodicSubsystem {
         }
     }
 
-    public Command applyState(LEDState state) {
+    public Command commandState(LEDState state) {
         return run(c -> setState(state)).named("Set LED State");
     }
 
