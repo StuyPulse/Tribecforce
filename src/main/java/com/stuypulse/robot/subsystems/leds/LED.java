@@ -28,9 +28,9 @@ import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
 public class LED extends PeriodicSubsystem {
-    private LEDIO io;
-    private LEDIOInputsAutoLogged inputs;
-    private LEDIOOutputs outputs;
+    private final LEDIO io;
+    private final LEDIOInputsAutoLogged inputs;
+    private final LEDIOOutputs outputs;
 
     private final Function<Camera, Boolean> isCameraDead;
 
