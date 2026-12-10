@@ -7,11 +7,10 @@ package com.stuypulse.robot.constants;
 
 import static org.wpilib.units.Units.*;
 
-import java.util.function.BooleanSupplier;
-
 import org.wpilib.framework.RobotBase;
 import org.wpilib.units.measure.*;
 
+import java.util.function.BooleanSupplier;
 import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
 /** File containing non-subsystem settings for the robot. */
@@ -38,6 +37,7 @@ public interface GlobalSettings {
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Handoff", true);
         LoggedNetworkBoolean SPINDEXER =
                 new LoggedNetworkBoolean("/Tuning/Enabled Subsystems/Spindexer", true);
+        LoggedNetworkBoolean LED = new LoggedNetworkBoolean("/Tuning/Enabled Subsystem/LED", true);
     }
 
     /** What mode the robot is in when running a simulation. */

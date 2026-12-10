@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.hood;
 
 import static org.wpilib.units.Units.Degrees;
@@ -11,6 +12,7 @@ import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodSett
 import com.stuypulse.robot.subsystems.superstructure.hood.HoodIO.HoodIOOutputMode;
 import com.stuypulse.robot.subsystems.superstructure.hood.HoodIO.HoodIOOutputs;
 import com.stuypulse.robot.util.PeriodicSubsystem;
+
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.filter.Debouncer.DebounceType;
 import org.wpilib.units.measure.Angle;
@@ -85,11 +87,13 @@ public class Hood extends PeriodicSubsystem {
 
     @AutoLogOutput(key = "Superstructure/Hood/Ready To Shoot")
     public boolean readyToShoot() {
-        double errorDegrees = inputs.motorInputs.position.in(Degrees) - outputs.targetPosition.in(Degrees);
-        double toleranceDegrees = switch(state) {
-            case SOTM, FOTM -> HoodSettings.HOOD_SOTM_TOLERANCE.in(Degrees);
-            default -> HoodSettings.HOOD_TOLERANCE.in(Degrees);
-        };
+        double errorDegrees =
+                inputs.motorInputs.position.in(Degrees) - outputs.targetPosition.in(Degrees);
+        double toleranceDegrees =
+                switch (state) {
+                    case SOTM, FOTM -> HoodSettings.HOOD_SOTM_TOLERANCE.in(Degrees);
+                    default -> HoodSettings.HOOD_TOLERANCE.in(Degrees);
+                };
         return hoodAtToleranceDebouncer.calculate(Math.abs(errorDegrees) < toleranceDegrees);
     }
 

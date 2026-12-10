@@ -1,8 +1,12 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.shooter;
+
+import static org.wpilib.units.Units.RPM;
+import static org.wpilib.units.Units.Seconds;
 
 import com.stuypulse.robot.subsystems.superstructure.SuperstructureSettings;
 import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterConstants.ShooterSettings;
@@ -13,9 +17,6 @@ import com.stuypulse.robot.util.PeriodicSubsystem;
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.filter.Debouncer.DebounceType;
 import org.wpilib.units.measure.AngularVelocity;
-
-import static org.wpilib.units.Units.RPM;
-import static org.wpilib.units.Units.Seconds;
 
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
@@ -35,8 +36,12 @@ public class Shooter extends PeriodicSubsystem {
         this.inputs = new ShooterIOInputsAutoLogged();
         this.outputs = new ShooterIOOutputs();
 
-        this.currentlyShooting = new Debouncer(ShooterSettings.IS_SHOOTING_DEBOUNCE.in(Seconds), DebounceType.FALLING);
-        this.readyToShoot = new Debouncer(ShooterSettings.READY_TO_SHOOT_DEBOUNCE.in(Seconds), DebounceType.BOTH);
+        this.currentlyShooting =
+                new Debouncer(
+                        ShooterSettings.IS_SHOOTING_DEBOUNCE.in(Seconds), DebounceType.FALLING);
+        this.readyToShoot =
+                new Debouncer(
+                        ShooterSettings.READY_TO_SHOOT_DEBOUNCE.in(Seconds), DebounceType.BOTH);
 
         this.state = ShooterState.STOP;
     }
@@ -81,17 +86,19 @@ public class Shooter extends PeriodicSubsystem {
     public boolean readyToShoot() {
         double error = inputs.shooterLeaderInputs.velocity.in(RPM) - outputs.targetVelocity.in(RPM);
 
-        double toleranceHigh = switch (state) {
-            case SOTM -> SuperstructureSettings.SHOOTER_SOTM_TOLERANCE_RPM_HIGH;
-            case FOTM -> SuperstructureSettings.SHOOTER_FOTM_TOLERANCE_RPM_HIGH;
-            default -> SuperstructureSettings.SHOOTER_TOLERANCE_RPM_HIGH;
-        };
+        double toleranceHigh =
+                switch (state) {
+                    case SOTM -> SuperstructureSettings.SHOOTER_SOTM_TOLERANCE_RPM_HIGH;
+                    case FOTM -> SuperstructureSettings.SHOOTER_FOTM_TOLERANCE_RPM_HIGH;
+                    default -> SuperstructureSettings.SHOOTER_TOLERANCE_RPM_HIGH;
+                };
 
-        double toleranceLow = switch (state) {
-            case SOTM -> SuperstructureSettings.SHOOTER_SOTM_TOLERANCE_RPM_LOW;
-            case FOTM -> SuperstructureSettings.SHOOTER_FOTM_TOLERANCE_RPM_LOW;
-            default -> SuperstructureSettings.SHOOTER_TOLERANCE_RPM_LOW;
-        };
+        double toleranceLow =
+                switch (state) {
+                    case SOTM -> SuperstructureSettings.SHOOTER_SOTM_TOLERANCE_RPM_LOW;
+                    case FOTM -> SuperstructureSettings.SHOOTER_FOTM_TOLERANCE_RPM_LOW;
+                    default -> SuperstructureSettings.SHOOTER_TOLERANCE_RPM_LOW;
+                };
 
         return readyToShoot.calculate(error > -toleranceLow && error < toleranceHigh);
     }

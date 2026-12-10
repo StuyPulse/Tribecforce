@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.hood;
 
 import static org.wpilib.units.Units.Volts;
@@ -30,8 +31,10 @@ abstract class HoodIOBase implements HoodIO {
         HoodConfigs.HOOD_MOTOR_CONFIG.configure(hoodMotor);
 
         controller = new PositionVoltage(0).withEnableFOC(true);
-        homingController = new VoltageOut(HoodSettings.HOOD_HOMING_VOLTAGE.unaryMinus()).withIgnoreSoftwareLimits(true)
-                .withEnableFOC(true);
+        homingController =
+                new VoltageOut(HoodSettings.HOOD_HOMING_VOLTAGE.unaryMinus())
+                        .withIgnoreSoftwareLimits(true)
+                        .withEnableFOC(true);
 
         hoodMotorClosedLoopError = hoodMotor.getClosedLoopError();
         hoodMotorClosedLoopError.setUpdateFrequency(50.0);
@@ -53,9 +56,12 @@ abstract class HoodIOBase implements HoodIO {
             // positive voltage drives toward the upper stop, negative toward the lower stop
             case VOLTAGE -> {
                 if (outputs.voltage.in(Volts) >= 0) {
-                    hoodMotor.setControl(homingController.withOutput(HoodSettings.HOOD_HOMING_VOLTAGE.unaryMinus()));
+                    hoodMotor.setControl(
+                            homingController.withOutput(
+                                    HoodSettings.HOOD_HOMING_VOLTAGE.unaryMinus()));
                 } else {
-                    hoodMotor.setControl(homingController.withOutput(HoodSettings.HOOD_HOMING_VOLTAGE));
+                    hoodMotor.setControl(
+                            homingController.withOutput(HoodSettings.HOOD_HOMING_VOLTAGE));
                 }
             }
 

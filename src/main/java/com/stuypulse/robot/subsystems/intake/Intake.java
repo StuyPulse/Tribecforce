@@ -212,18 +212,20 @@ public class Intake extends PeriodicSubsystem {
     }
 
     public Command seedDeployed() {
-        return Command.noRequirements(coroutine -> {
-                    io.seedPivot(IntakeSettings.PIVOT_DEPLOY_ANGLE);
-                    this.pivotState = PivotState.DEPLOY;
-                })
+        return Command.noRequirements(
+                        coroutine -> {
+                            io.seedPivot(IntakeSettings.PIVOT_DEPLOY_ANGLE);
+                            this.pivotState = PivotState.DEPLOY;
+                        })
                 .named("IntakeZeroDeployed");
     }
 
     public Command seedStowed() {
-        return Command.noRequirements(coroutine -> {
-                    io.seedPivot(IntakeSettings.PIVOT_STOW_ANGLE);
-                    this.pivotState = PivotState.STOW;
-                })
+        return Command.noRequirements(
+                        coroutine -> {
+                            io.seedPivot(IntakeSettings.PIVOT_STOW_ANGLE);
+                            this.pivotState = PivotState.STOW;
+                        })
                 .named("IntakeSeedStowed");
     }
 }

@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.shooter;
 
 import static org.wpilib.units.Units.RPM;
@@ -28,6 +29,7 @@ public interface ShooterIO {
     class ShooterIOOutputs {
         @AutoLogOutput(key = "Superstructure/Shooter/Output Mode")
         ShooterIOOutputMode outputMode = ShooterIOOutputMode.STOP;
+
         @AutoLogOutput(key = "Superstructure/Shooter/Target Velocity")
         AngularVelocity targetVelocity = RPM.zero();
     }

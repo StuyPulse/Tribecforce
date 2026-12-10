@@ -1,7 +1,8 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.shooter;
 
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
@@ -15,11 +16,13 @@ abstract class ShooterIOBase implements ShooterIO {
     private final LoggedTalonFX shooterFollowerMotor;
 
     private final VelocityTorqueCurrentFOC velocityController;
+
     protected ShooterIOBase(LoggedTalonFX shooterLeaderMotor, LoggedTalonFX shooterFollowerMotor) {
         this.shooterLeaderMotor = shooterLeaderMotor;
         this.shooterFollowerMotor = shooterFollowerMotor;
 
-        shooterFollowerMotor.setControl(new Follower(shooterLeaderMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+        shooterFollowerMotor.setControl(
+                new Follower(shooterLeaderMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
         this.velocityController = new VelocityTorqueCurrentFOC(0.0);
     }

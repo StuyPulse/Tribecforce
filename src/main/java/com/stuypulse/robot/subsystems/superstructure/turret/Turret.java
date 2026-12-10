@@ -1,12 +1,12 @@
-/************************ PROJECT ZIXI ************************/
-/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved.*/
-/* This work is licensed under the terms of the MIT license.  */
-/**************************************************************/
+/************************ PROJECT TRIBECBOT *************************/
+/* Copyright (c) 2026 StuyPulse Robotics. All rights reserved. */
+/* Use of this source code is governed by an MIT-style license */
+/* that can be found in the repository LICENSE file.           */
+/***************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.turret;
 
 import static org.wpilib.units.Units.*;
 
-import com.stuypulse.robot.constants.FieldConstants;
 import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.TurretGains;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.TurretSettings;
@@ -18,6 +18,7 @@ import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.filter.Debouncer.DebounceType;
 import org.wpilib.units.measure.Angle;
+
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -41,9 +42,10 @@ public class Turret extends PeriodicSubsystem {
         this.hasInitializedFilter = false;
         this.prevWrappedTargetAngleDeg = 0.0; // will get actually initialized in periodic
         this.isWrapping = false;
-        this.readyToShoot = new Debouncer(
-                TurretConstants.TurretSettings.READY_TO_SHOOT_DEBOUNCE.in(Seconds),
-                DebounceType.BOTH);
+        this.readyToShoot =
+                new Debouncer(
+                        TurretConstants.TurretSettings.READY_TO_SHOOT_DEBOUNCE.in(Seconds),
+                        DebounceType.BOTH);
 
         this.state = TurretState.IDLE;
     }
@@ -83,14 +85,24 @@ public class Turret extends PeriodicSubsystem {
                 inputs.encoder17tPosition, inputs.encoder18tPosition);
     }
 
+    @AutoLogOutput(key = "Superstructure/Turret/Is Wrapping")
+    public boolean isWrapping() {
+        return isWrapping;
+    }
+
     public boolean readyToShoot(boolean isFar) {
-        double error = inputs.turretMotorInputs.position.minus(outputs.targetPosition).in(Rotations);
-        
-        double toleranceRotations = switch (state) {
-            case SOTM -> isFar ? TurretSettings.SOTM_TOLERANCE_CLOSE.get() / 360.0 : TurretSettings.SOTM_TOLERANCE_FAR.get() / 360.0;
-            case FOTM -> TurretSettings.FOTM_TOLERANCE.in(Rotations);
-            default -> TurretSettings.TOLERANCE.in(Rotations);
-        };
+        double error =
+                inputs.turretMotorInputs.position.minus(outputs.targetPosition).in(Rotations);
+
+        double toleranceRotations =
+                switch (state) {
+                    case SOTM ->
+                            isFar
+                                    ? TurretSettings.SOTM_TOLERANCE_CLOSE.get() / 360.0
+                                    : TurretSettings.SOTM_TOLERANCE_FAR.get() / 360.0;
+                    case FOTM -> TurretSettings.FOTM_TOLERANCE.in(Rotations);
+                    default -> TurretSettings.TOLERANCE.in(Rotations);
+                };
         return readyToShoot.calculate(Math.abs(error) < toleranceRotations);
     }
 
