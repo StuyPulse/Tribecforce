@@ -332,6 +332,13 @@ public class Robot extends LoggedOpModeRobot {
                                         handoff.commandHandoffState(HandoffState.STOP))
                                 .named("StopSuperstructure"));
 
+        LoggedNetworkBoolean upperHardStop =
+                new LoggedNetworkBoolean("Tuning/Superstructure/Hood/SeedUpperHardStop");
+        LoggedNetworkBoolean lowerHardStop =
+                new LoggedNetworkBoolean("Tuning/Superstructure/Hood/SeedLowerHardStop");
+        new Trigger(upperHardStop).onTrue(superstructure.seedHoodAtUpperHardStop());
+        new Trigger(lowerHardStop).onTrue(superstructure.seedHoodAtLowerHardStop());
+
         LoggedNetworkBoolean runSeedDeployed =
                 new LoggedNetworkBoolean("Tuning/Intake/SeedDeployed", false);
         LoggedNetworkBoolean runSeedStowed =

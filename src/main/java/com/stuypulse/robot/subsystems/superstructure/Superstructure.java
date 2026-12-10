@@ -168,6 +168,20 @@ public class Superstructure extends PeriodicSubsystem {
                         > TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get());
     }
 
+    public Command seedHoodAtUpperHardStop() {
+        return run(c -> {
+                    hood.seedHoodAtUpperHardStop();
+                })
+                .named("set hood at upper hard stop");
+    }
+
+    public Command seedHoodAtLowerHardStop() {
+        return run(c -> {
+                    hood.seedHoodAtLowerHardStop();
+                })
+                .named("set hood at lower hard stop");
+    }
+
     public boolean isTurretWrapping() {
         return turret.isWrapping();
     }
