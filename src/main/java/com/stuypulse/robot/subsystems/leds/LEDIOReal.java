@@ -5,6 +5,7 @@
 /***************************************************************/
 package com.stuypulse.robot.subsystems.leds;
 
+import com.stuypulse.robot.constants.GlobalPorts;
 import com.stuypulse.robot.subsystems.leds.LEDConstants.LEDDeviceConfigs;
 import com.stuypulse.robot.subsystems.leds.LEDConstants.LEDDeviceIds;
 
@@ -13,7 +14,6 @@ import org.wpilib.units.measure.Temperature;
 import org.wpilib.units.measure.Voltage;
 
 import com.ctre.phoenix6.BaseStatusSignal;
-import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.SolidColor;
 import com.ctre.phoenix6.hardware.CANdle;
@@ -29,7 +29,7 @@ public class LEDIOReal implements LEDIO {
     private final StatusSignal<Boolean> underVoltageFault;
 
     public LEDIOReal() {
-        this.leds = new CANdle(LEDDeviceIds.CANDLE_PORT, new CANBus());
+        this.leds = new CANdle(LEDDeviceIds.CANDLE_PORT, GlobalPorts.SWERVE_SPINDEXER_LED);
         leds.getConfigurator().apply(LEDDeviceConfigs.CANDLE_CONFIG);
 
         this.supplyVoltage = leds.getSupplyVoltage();

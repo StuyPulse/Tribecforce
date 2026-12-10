@@ -12,9 +12,10 @@ import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
 public class SpindexerIOReal extends SpindexerIOBase {
     public SpindexerIOReal() {
         LoggedTalonFX leader =
-                new LoggedTalonFX(SpindexerDeviceIds.MOTOR_LEAD, GlobalPorts.SWERVE_SPINDEXER);
+                new LoggedTalonFX(SpindexerDeviceIds.MOTOR_LEAD, GlobalPorts.SWERVE_SPINDEXER_LED);
         LoggedTalonFX follower =
-                new LoggedTalonFX(SpindexerDeviceIds.MOTOR_FOLLOW, GlobalPorts.SWERVE_SPINDEXER);
+                new LoggedTalonFX(
+                        SpindexerDeviceIds.MOTOR_FOLLOW, GlobalPorts.SWERVE_SPINDEXER_LED);
 
         super(leader, follower);
     }
