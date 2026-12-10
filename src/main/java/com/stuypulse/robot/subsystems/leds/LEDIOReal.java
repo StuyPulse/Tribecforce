@@ -18,12 +18,9 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.SolidColor;
 import com.ctre.phoenix6.hardware.CANdle;
 
-import java.util.function.BooleanSupplier;
-
 public class LEDIOReal implements LEDIO {
     protected final CANdle leds;
 
-    private final BooleanSupplier isConnected;
     private final StatusSignal<Voltage> supplyVoltage;
     private final StatusSignal<Voltage> fiveVRailVoltage;
     private final StatusSignal<Current> outputCurrent;
@@ -35,7 +32,6 @@ public class LEDIOReal implements LEDIO {
         this.leds = new CANdle(LEDDeviceIds.CANDLE_PORT, new CANBus());
         leds.getConfigurator().apply(LEDDeviceConfigs.CANDLE_CONFIG);
 
-        this.isConnected = () -> leds.isConnected();
         this.supplyVoltage = leds.getSupplyVoltage();
         this.fiveVRailVoltage = leds.getFiveVRailVoltage();
         this.outputCurrent = leds.getOutputCurrent();
@@ -62,7 +58,7 @@ public class LEDIOReal implements LEDIO {
                 hardwareFault,
                 underVoltageFault);
 
-        inputs.isConnected = isConnected.getAsBoolean();
+        inputs.isConnected = leds.isConnected();
         inputs.supplyVoltage = supplyVoltage.getValue();
         inputs.fiveVRailVoltage = fiveVRailVoltage.getValue();
         inputs.outputCurrent = outputCurrent.getValue();
