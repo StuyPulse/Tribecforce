@@ -12,7 +12,6 @@ import com.stuypulse.robot.subsystems.leds.LEDConstants.LEDSettings;
 import com.stuypulse.robot.subsystems.leds.LEDIO.LEDIOOutputs;
 import com.stuypulse.robot.subsystems.leds.LEDIO.LEDPattern;
 import com.stuypulse.robot.subsystems.superstructure.Superstructure.SuperstructureState;
-import com.stuypulse.robot.subsystems.vision.VisionConstants.Camera;
 import com.stuypulse.robot.util.PeriodicSubsystem;
 
 import org.wpilib.command3.Command;
@@ -21,7 +20,6 @@ import org.wpilib.util.Color;
 import com.ctre.phoenix6.signals.RGBWColor;
 
 import java.util.function.BooleanSupplier;
-import java.util.function.Function;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -32,7 +30,9 @@ public class LED extends PeriodicSubsystem {
     private final LEDIOInputsAutoLogged inputs;
     private final LEDIOOutputs outputs;
 
-    private final Function<Camera, Boolean> isCameraDead;
+    private final BooleanSupplier isLeftCameraDead;
+    private final BooleanSupplier isRightCameraDead;
+    private final BooleanSupplier isBackCameraDead;
 
     private LEDState state;
 
@@ -68,12 +68,18 @@ public class LED extends PeriodicSubsystem {
         }
     }
 
-    public LED(LEDIO io, Function<Camera, Boolean> isCameraDead) {
+    public LED(
+            LEDIO io,
+            BooleanSupplier isLeftCameraDead,
+            BooleanSupplier isRightCameraDead,
+            BooleanSupplier isBackCameraDead) {
         this.io = io;
         this.inputs = new LEDIOInputsAutoLogged();
         this.outputs = new LEDIOOutputs();
 
-        this.isCameraDead = isCameraDead;
+        this.isLeftCameraDead = isLeftCameraDead;
+        this.isRightCameraDead = isRightCameraDead;
+        this.isBackCameraDead = isBackCameraDead;
 
         setState(LEDState.DISABLED);
     }
@@ -104,21 +110,21 @@ public class LED extends PeriodicSubsystem {
                 new LEDPattern(LEDSettings.STRIP_START, LEDSettings.LED_LENGTH, state.getColor()));
 
         // add limelight dead strips
-        if (isCameraDead.apply(Camera.LEFT)) {
+        if (isLeftCameraDead.getAsBoolean()) {
             outputs.patterns.add(
                     new LEDPattern(
                             LEDSettings.LEFT_DEAD_START,
                             LEDSettings.LEFT_DEAD_END,
                             LEDSettings.StateColors.LLDEAD));
         }
-        if (isCameraDead.apply(Camera.RIGHT)) {
+        if (isRightCameraDead.getAsBoolean()) {
             outputs.patterns.add(
                     new LEDPattern(
                             LEDSettings.RIGHT_DEAD_START,
                             LEDSettings.RIGHT_DEAD_END,
                             LEDSettings.StateColors.LLDEAD));
         }
-        if (isCameraDead.apply(Camera.BACK)) {
+        if (isBackCameraDead.getAsBoolean()) {
             outputs.patterns.add(
                     new LEDPattern(
                             LEDSettings.BACK_DEAD_START,
@@ -163,20 +169,18 @@ public class LED extends PeriodicSubsystem {
                                 setState(LEDState.PASSING_TRENCH);
                             } else if (isTurretWrapping.getAsBoolean()) {
                                 setState(LEDState.TURRET_WRAPPING);
-                            } else if (superstructureState.get() == SuperstructureState.LEFT_CORNER) {
-                               setState(LEDState.LEFT_CORNER);
-                            } else if (superstructureState.get() ==
-                            SuperstructureState.RIGHT_CORNER) {
-                               setState(LEDState.RIGHT_CORNER);
-                            }
-                            else if (superstructureState.get() == SuperstructureState.KB) {
-                               setState(LEDState.KB_DISTANCE);
-                            }
-                            else if (superstructureState.get() == SuperstructureState.SOTM) {
-                               setState(LEDState.SOTM_ON);
-                            }
-                            else if (superstructureState.get() == SuperstructureState.FOTM) {
-                               setState(LEDState.FOTM_ON);
+                            } else if (superstructureState.get()
+                                    == SuperstructureState.LEFT_CORNER) {
+                                setState(LEDState.LEFT_CORNER);
+                            } else if (superstructureState.get()
+                                    == SuperstructureState.RIGHT_CORNER) {
+                                setState(LEDState.RIGHT_CORNER);
+                            } else if (superstructureState.get() == SuperstructureState.KB) {
+                                setState(LEDState.KB_DISTANCE);
+                            } else if (superstructureState.get() == SuperstructureState.SOTM) {
+                                setState(LEDState.SOTM_ON);
+                            } else if (superstructureState.get() == SuperstructureState.FOTM) {
+                                setState(LEDState.FOTM_ON);
                             }
                             // else if (superstructure.getState() == SuperstructureState.STOW) {
                             //     leds.changeState(LedState.RESET);

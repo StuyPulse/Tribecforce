@@ -141,7 +141,6 @@ public class Robot extends LoggedOpModeRobot {
         this.defaultScheduler = Scheduler.getDefault();
         configureLogging();
 
-        EnumMap<Camera, VisionIO> visionIOMap = new EnumMap<>(Camera.class);
         switch (GlobalSettings.CURRENT_MODE) {
             case REAL -> {
                 swerve =
@@ -151,6 +150,7 @@ public class Robot extends LoggedOpModeRobot {
                                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                                 new ModuleIOTalonFX(TunerConstants.BackRight));
+                EnumMap<Camera, VisionIO> visionIOMap = new EnumMap<>(Camera.class);
                 for (Camera camera : VisionConstants.Camera.values()) {
                     visionIOMap.put(
                             camera,
@@ -173,7 +173,12 @@ public class Robot extends LoggedOpModeRobot {
                                 swerve,
                                 this::driverMoving);
                 vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
-                leds = new LED(new LEDIOReal(), vision::isCameraDead);
+                leds =
+                        new LED(
+                                new LEDIOReal(),
+                                () -> vision.isCameraDead(Camera.LEFT),
+                                () -> vision.isCameraDead(Camera.RIGHT),
+                                () -> vision.isCameraDead(Camera.BACK));
             }
 
             case SIM -> {
@@ -184,6 +189,7 @@ public class Robot extends LoggedOpModeRobot {
                                 new ModuleIOSim(TunerConstants.FrontRight),
                                 new ModuleIOSim(TunerConstants.BackLeft),
                                 new ModuleIOSim(TunerConstants.BackRight));
+                EnumMap<Camera, VisionIO> visionIOMap = new EnumMap<>(Camera.class);
                 // for (Camera camera : Camera.values()) {
                 //     visionIOMap.put(
                 //             camera,
@@ -207,7 +213,12 @@ public class Robot extends LoggedOpModeRobot {
                                 swerve,
                                 this::driverMoving);
                 vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
-                leds = new LED(new LEDIOSim(), vision::isCameraDead);
+                leds =
+                        new LED(
+                                new LEDIOSim(),
+                                () -> vision.isCameraDead(Camera.LEFT),
+                                () -> vision.isCameraDead(Camera.RIGHT),
+                                () -> vision.isCameraDead(Camera.BACK));
             }
 
             default -> {
@@ -218,6 +229,8 @@ public class Robot extends LoggedOpModeRobot {
                                 new ModuleIO() {},
                                 new ModuleIO() {},
                                 new ModuleIO() {});
+
+                EnumMap<Camera, VisionIO> visionIOMap = new EnumMap<>(Camera.class);
                 for (Camera camera : Camera.values()) {
                     visionIOMap.put(camera, new VisionIO() {});
                 }
@@ -233,7 +246,12 @@ public class Robot extends LoggedOpModeRobot {
                                 swerve,
                                 this::driverMoving);
                 vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
-                leds = new LED(new LEDIO() {}, vision::isCameraDead);
+                leds =
+                        new LED(
+                                new LEDIO() {},
+                                () -> vision.isCameraDead(Camera.LEFT),
+                                () -> vision.isCameraDead(Camera.RIGHT),
+                                () -> vision.isCameraDead(Camera.BACK));
             }
         }
 
