@@ -13,6 +13,7 @@ import com.stuypulse.robot.subsystems.vision.Vision.VisionConsumer;
 import com.stuypulse.robot.util.PeriodicSubsystem;
 
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -25,6 +26,8 @@ import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.util.Alert;
 import org.wpilib.util.UsageReporting;
 
+import bline.commands.FollowPath;
+import bline.following.DriveType;
 import java.util.Optional;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -127,6 +130,23 @@ public class Swerve extends PeriodicSubsystem {
         // (state) -> Logger.recordOutput("Drive/SysIdState", state.toString())),
         // new SysIdRoutine.Mechanism(
         // (voltage) -> runCharacterization(voltage.in(Volts)), null, this));
+    }
+
+    private final FollowPath.Builder pathBuilder =
+            new FollowPath.Builder(
+                            DriveType.SWERVE,
+                            this,
+                            this::getPose,
+                            this::resetPose,
+                            this::getChassisSpeeds,
+                            this::runVelocity,
+                            new PIDController(12.0, 0.0, 0.0),
+                            new PIDController(7.0, 0.0, 0.0),
+                            new PIDController(0.5, 0.0, 0.0))
+                    .withDefaultShouldFlip();
+
+    public FollowPath.Builder getPathBuilder() {
+        return pathBuilder;
     }
 
     @Override
