@@ -30,7 +30,7 @@ public interface HoodIO {
     }
 
     class HoodIOOutputs {
-        @AutoLogOutput(key = "Superstruture/Hood/Output Mode")
+        @AutoLogOutput(key = "Superstructure/Hood/Output Mode")
         HoodIOOutputMode outputMode = HoodIOOutputMode.POSITION;
 
         @AutoLogOutput(key = "Superstructure/Hood/Target Position")
