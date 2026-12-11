@@ -5,7 +5,6 @@
 /***************************************************************/
 package com.stuypulse.robot;
 
-import com.stuypulse.robot.commands.auton.Auton;
 import com.stuypulse.robot.commands.auton.AutonFactory;
 import com.stuypulse.robot.commands.subsystems.DriveCommands;
 import com.stuypulse.robot.constants.DriverConstants;
@@ -273,7 +272,7 @@ public class Robot extends LoggedOpModeRobot {
         AutonFactory autonFactory = new AutonFactory(swerve, vision);
 
         AutonOpMode.addDefaultAuton("Do Nothing", autonFactory.doNothingAuton());
-        
+
         AutonOpMode.addAuton("Straight Square", autonFactory.sqStraights());
         AutonOpMode.addAuton("Continuous Square", autonFactory.sqContinuous());
         AutonOpMode.addAuton("Curvy", autonFactory.curvy());
