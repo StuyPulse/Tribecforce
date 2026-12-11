@@ -54,16 +54,7 @@ abstract class HoodIOBase implements HoodIO {
             case POSITION -> hoodMotor.setControl(controller.withPosition(outputs.targetPosition));
 
             // positive voltage drives toward the upper stop, negative toward the lower stop
-            case VOLTAGE -> {
-                if (outputs.voltage.in(Volts) >= 0) {
-                    hoodMotor.setControl(
-                            homingController.withOutput(
-                                    HoodSettings.HOOD_HOMING_VOLTAGE.unaryMinus()));
-                } else {
-                    hoodMotor.setControl(
-                            homingController.withOutput(HoodSettings.HOOD_HOMING_VOLTAGE));
-                }
-            }
+            case VOLTAGE -> hoodMotor.setControl(homingController.withOutput(outputs.voltage));
 
             case STOP -> hoodMotor.stopMotor();
         }
