@@ -139,7 +139,7 @@ public class Swerve extends PeriodicSubsystem {
                             this,
                             this::getPose,
                             this::resetPose,
-                            this::getChassisSpeeds,
+                            this::getVelocities,
                             this::runVelocity,
                             new PIDController(12.0, 0.0, 0.0),
                             new PIDController(7.0, 0.0, 0.0),
