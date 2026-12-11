@@ -291,7 +291,7 @@ public class Swerve extends PeriodicSubsystem {
 
     /** Returns the measured chassis speeds of the robot. */
     @AutoLogOutput(key = "SwerveChassisSpeeds/Measured")
-    public ChassisVelocities getChassisSpeeds() {
+    private ChassisVelocities getChassisSpeeds() {
         return kinematics.toChassisVelocities(getModuleVelocities());
     }
 
