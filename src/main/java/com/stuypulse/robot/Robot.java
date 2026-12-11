@@ -22,11 +22,28 @@ import com.stuypulse.robot.subsystems.intake.Intake;
 import com.stuypulse.robot.subsystems.intake.IntakeIO;
 import com.stuypulse.robot.subsystems.intake.IntakeIOReal;
 import com.stuypulse.robot.subsystems.intake.IntakeIOSim;
+import com.stuypulse.robot.subsystems.leds.LED;
+import com.stuypulse.robot.subsystems.leds.LEDIO;
+import com.stuypulse.robot.subsystems.leds.LEDIOReal;
+import com.stuypulse.robot.subsystems.leds.LEDIOSim;
 import com.stuypulse.robot.subsystems.spindexer.Spindexer;
 import com.stuypulse.robot.subsystems.spindexer.Spindexer.SpindexerState;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIO;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOReal;
 import com.stuypulse.robot.subsystems.spindexer.SpindexerIOSim;
+import com.stuypulse.robot.subsystems.superstructure.Superstructure;
+import com.stuypulse.robot.subsystems.superstructure.Superstructure.SuperstructureState;
+import com.stuypulse.robot.subsystems.superstructure.hood.Hood;
+import com.stuypulse.robot.subsystems.superstructure.hood.HoodIO;
+import com.stuypulse.robot.subsystems.superstructure.hood.HoodIOReal;
+import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter;
+import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIO;
+import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIOReal;
+import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIOSim;
+import com.stuypulse.robot.subsystems.superstructure.turret.Turret;
+import com.stuypulse.robot.subsystems.superstructure.turret.TurretIO;
+import com.stuypulse.robot.subsystems.superstructure.turret.TurretIOReal;
+import com.stuypulse.robot.subsystems.superstructure.turret.TurretIOSim;
 import com.stuypulse.robot.subsystems.swerve.GyroIO;
 import com.stuypulse.robot.subsystems.swerve.GyroIOPigeon2;
 import com.stuypulse.robot.subsystems.swerve.ModuleIO;
@@ -41,11 +58,12 @@ import com.stuypulse.robot.subsystems.vision.VisionConstants.CameraType;
 import com.stuypulse.robot.subsystems.vision.VisionIO;
 import com.stuypulse.robot.subsystems.vision.VisionIOLimelight;
 import com.stuypulse.robot.subsystems.vision.VisionIOPhoton;
-import com.stuypulse.robot.subsystems.vision.VisionIOPhotonSim;
 import com.stuypulse.robot.util.PeriodicSubsystem;
 import com.stuypulse.robot.util.robotsimulation.BatterySimulation;
 
+import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.Trigger;
 import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.command3.sysid.SysIdRoutine;
 import org.wpilib.command3.sysid.SysIdRoutine.Direction;
@@ -61,6 +79,7 @@ import java.util.Optional;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
@@ -99,12 +118,22 @@ public class Robot extends LoggedOpModeRobot {
     // Gamepads
     public final CommandGamepad driver =
             new CommandGamepad(DriverConstants.Driver.DRIVER_INDEX); // model-agnostic
+
     // controller
+
+    private boolean driverMoving() {
+        return Math.abs(driver.getLeftX()) > DriverConstants.Driver.Drive.DEADBAND
+                || Math.abs(driver.getLeftY()) > DriverConstants.Driver.Drive.DEADBAND
+                || Math.abs(driver.getRightX()) > DriverConstants.Driver.Drive.DEADBAND;
+    }
+
     public final Swerve swerve;
     public final Vision vision;
     public final Intake intake;
     public final Handoff handoff;
     public final Spindexer spindexer;
+    public final Superstructure superstructure;
+    public final LED leds;
 
     public final Scheduler defaultScheduler;
 
@@ -112,7 +141,6 @@ public class Robot extends LoggedOpModeRobot {
         this.defaultScheduler = Scheduler.getDefault();
         configureLogging();
 
-        EnumMap<Camera, VisionIO> visionIOMap = new EnumMap<>(Camera.class);
         switch (GlobalSettings.CURRENT_MODE) {
             case REAL -> {
                 swerve =
@@ -122,6 +150,7 @@ public class Robot extends LoggedOpModeRobot {
                                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                                 new ModuleIOTalonFX(TunerConstants.BackRight));
+                EnumMap<Camera, VisionIO> visionIOMap = new EnumMap<>(Camera.class);
                 for (Camera camera : VisionConstants.Camera.values()) {
                     visionIOMap.put(
                             camera,
@@ -135,6 +164,21 @@ public class Robot extends LoggedOpModeRobot {
 
                 handoff = new Handoff(new HandoffIOReal());
                 spindexer = new Spindexer(new SpindexerIOReal());
+
+                superstructure =
+                        new Superstructure(
+                                new Hood(new HoodIOReal()),
+                                new Shooter(new ShooterIOReal()),
+                                new Turret(new TurretIOReal()),
+                                swerve,
+                                this::driverMoving);
+                vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
+                leds =
+                        new LED(
+                                new LEDIOReal(),
+                                () -> vision.isCameraDead(Camera.LEFT),
+                                () -> vision.isCameraDead(Camera.RIGHT),
+                                () -> vision.isCameraDead(Camera.BACK));
             }
 
             case SIM -> {
@@ -145,16 +189,36 @@ public class Robot extends LoggedOpModeRobot {
                                 new ModuleIOSim(TunerConstants.FrontRight),
                                 new ModuleIOSim(TunerConstants.BackLeft),
                                 new ModuleIOSim(TunerConstants.BackRight));
+                EnumMap<Camera, VisionIO> visionIOMap = new EnumMap<>(Camera.class);
+                // for (Camera camera : Camera.values()) {
+                //     visionIOMap.put(
+                //             camera,
+                //             new VisionIOPhotonSim(
+                //                     camera.getName(), camera.getRobotToCamera(),
+                // swerve::getPose));
+                // }
                 for (Camera camera : Camera.values()) {
-                    visionIOMap.put(
-                            camera,
-                            new VisionIOPhotonSim(
-                                    camera.getName(), camera.getRobotToCamera(), swerve::getPose));
+                    visionIOMap.put(camera, new VisionIO() {});
                 }
                 intake = new Intake(new IntakeIOSim());
 
                 handoff = new Handoff(new HandoffIOSim());
                 spindexer = new Spindexer(new SpindexerIOSim());
+
+                superstructure =
+                        new Superstructure(
+                                new Hood(new HoodIO() {}),
+                                new Shooter(new ShooterIOSim()),
+                                new Turret(new TurretIOSim()),
+                                swerve,
+                                this::driverMoving);
+                vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
+                leds =
+                        new LED(
+                                new LEDIOSim(),
+                                () -> vision.isCameraDead(Camera.LEFT),
+                                () -> vision.isCameraDead(Camera.RIGHT),
+                                () -> vision.isCameraDead(Camera.BACK));
             }
 
             default -> {
@@ -165,6 +229,8 @@ public class Robot extends LoggedOpModeRobot {
                                 new ModuleIO() {},
                                 new ModuleIO() {},
                                 new ModuleIO() {});
+
+                EnumMap<Camera, VisionIO> visionIOMap = new EnumMap<>(Camera.class);
                 for (Camera camera : Camera.values()) {
                     visionIOMap.put(camera, new VisionIO() {});
                 }
@@ -172,9 +238,22 @@ public class Robot extends LoggedOpModeRobot {
 
                 handoff = new Handoff(new HandoffIO() {});
                 spindexer = new Spindexer(new SpindexerIO() {});
+                superstructure =
+                        new Superstructure(
+                                new Hood(new HoodIO() {}),
+                                new Shooter(new ShooterIO() {}),
+                                new Turret(new TurretIO() {}),
+                                swerve,
+                                this::driverMoving);
+                vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
+                leds =
+                        new LED(
+                                new LEDIO() {},
+                                () -> vision.isCameraDead(Camera.LEFT),
+                                () -> vision.isCameraDead(Camera.RIGHT),
+                                () -> vision.isCameraDead(Camera.BACK));
             }
         }
-        vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
 
         configureDefaultCommands();
         configureButtonBindings();
@@ -243,6 +322,29 @@ public class Robot extends LoggedOpModeRobot {
 
     private void configureDefaultCommands() {
         swerve.setDefaultCommand(DriveCommands.joystickDrive(swerve, driver));
+
+        new Trigger(superstructure::shouldStop)
+                .whileTrue(
+                        superstructure
+                                .commandSuperstructureState(SuperstructureState.STOW)
+                                .alongWith(
+                                        spindexer.commandSpindexerState(SpindexerState.STOP),
+                                        handoff.commandHandoffState(HandoffState.STOP))
+                                .named("StopSuperstructure"));
+
+        LoggedNetworkBoolean runSeedDeployed =
+                new LoggedNetworkBoolean("Tuning/Intake/SeedDeployed", false);
+        LoggedNetworkBoolean runSeedStowed =
+                new LoggedNetworkBoolean("Tuning/Intake/SeedStowed", false);
+        new Trigger(runSeedDeployed).onTrue(intake.seedDeployed());
+        new Trigger(runSeedStowed).onTrue(intake.seedStowed());
+        leds.setDefaultCommand(
+                leds.defaultCommand(
+                        superstructure::isUnderTrench,
+                        superstructure::isTurretWrapping,
+                        superstructure::getState,
+                        vision::getMaxTagCount,
+                        intake::getPivotState));
     }
 
     private void configureButtonBindings() {
@@ -250,22 +352,29 @@ public class Robot extends LoggedOpModeRobot {
 
         driver.faceUp()
                 .onTrue(
-                        handoff.commandHandoffState(HandoffState.FOWARD)
-                                .andThen(spindexer.commandSpindexerState(SpindexerState.FORWARD))
-                                .named("forward"))
+                        superstructure
+                                .commandSuperstructureState(SuperstructureState.INTERPOLATION)
+                                .andThen(
+                                        Command.waitUntil(superstructure::readyToShoot)
+                                                .named("WaitUntilSuperstructureReady")
+                                                .andThen(
+                                                        handoff.commandHandoffState(
+                                                                HandoffState.FOWARD))
+                                                .andThen(
+                                                        spindexer.commandSpindexerState(
+                                                                SpindexerState.FORWARD))
+                                                .named("ShootInPlace"))
+                                .named("temporary"))
                 .onFalse(
                         handoff.commandHandoffState(HandoffState.STOP)
-                                .andThen(spindexer.commandSpindexerState(SpindexerState.STOP))
-                                .named("StopAfterForward"));
-        driver.faceDown()
-                .onTrue(
-                        handoff.commandHandoffState(HandoffState.REVERSE)
-                                .andThen(spindexer.commandSpindexerState(SpindexerState.REVERSE))
-                                .named("reverse"))
-                .onFalse(
-                        handoff.commandHandoffState(HandoffState.STOP)
-                                .andThen(spindexer.commandSpindexerState(SpindexerState.STOP))
-                                .named("StopAfterReverse"));
+                                .alongWith(spindexer.commandSpindexerState(SpindexerState.STOP))
+                                .named("StopShoot"));
+
+        driver.leftTrigger().onTrue(intake.stow());
+        driver.rightTrigger().onTrue(intake.deploy());
+
+        driver.leftBumper().onTrue(intake.stopRollersDeployed());
+        driver.rightBumper().onTrue(intake.outtake()).onFalse(intake.stopRollersSamePivot());
     }
 
     private void configureAutons() {
