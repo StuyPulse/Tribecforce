@@ -333,9 +333,9 @@ public class Robot extends LoggedOpModeRobot {
                                 .named("StopSuperstructure"));
 
         LoggedNetworkBoolean upperHardStop =
-                new LoggedNetworkBoolean("Tuning/Superstructure/Hood/SeedUpperHardStop");
+                new LoggedNetworkBoolean("/Tuning/Superstructure/Hood/SeedUpperHardStop", false);
         LoggedNetworkBoolean lowerHardStop =
-                new LoggedNetworkBoolean("Tuning/Superstructure/Hood/SeedLowerHardStop");
+                new LoggedNetworkBoolean("/Tuning/Superstructure/Hood/SeedLowerHardStop", false);
         new Trigger(upperHardStop).onTrue(superstructure.seedHoodAtUpperHardStop());
         new Trigger(lowerHardStop).onTrue(superstructure.seedHoodAtLowerHardStop());
 
