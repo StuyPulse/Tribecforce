@@ -40,10 +40,6 @@ import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter;
 import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIO;
 import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIOReal;
 import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterIOSim;
-import com.stuypulse.robot.subsystems.superstructure.turret.Turret;
-import com.stuypulse.robot.subsystems.superstructure.turret.TurretIO;
-import com.stuypulse.robot.subsystems.superstructure.turret.TurretIOReal;
-import com.stuypulse.robot.subsystems.superstructure.turret.TurretIOSim;
 import com.stuypulse.robot.subsystems.swerve.GyroIO;
 import com.stuypulse.robot.subsystems.swerve.GyroIOPigeon2;
 import com.stuypulse.robot.subsystems.swerve.ModuleIO;
@@ -169,7 +165,6 @@ public class Robot extends LoggedOpModeRobot {
                         new Superstructure(
                                 new Hood(new HoodIOReal()),
                                 new Shooter(new ShooterIOReal()),
-                                new Turret(new TurretIOReal()),
                                 swerve,
                                 this::driverMoving);
                 vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
@@ -209,7 +204,6 @@ public class Robot extends LoggedOpModeRobot {
                         new Superstructure(
                                 new Hood(new HoodIO() {}),
                                 new Shooter(new ShooterIOSim()),
-                                new Turret(new TurretIOSim()),
                                 swerve,
                                 this::driverMoving);
                 vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
@@ -242,7 +236,6 @@ public class Robot extends LoggedOpModeRobot {
                         new Superstructure(
                                 new Hood(new HoodIO() {}),
                                 new Shooter(new ShooterIO() {}),
-                                new Turret(new TurretIO() {}),
                                 swerve,
                                 this::driverMoving);
                 vision = new Vision(swerve.visionConsumer, visionIOMap, swerve::getRotation);
@@ -341,7 +334,6 @@ public class Robot extends LoggedOpModeRobot {
         leds.setDefaultCommand(
                 leds.defaultCommand(
                         superstructure::isUnderTrench,
-                        superstructure::isTurretWrapping,
                         superstructure::getState,
                         vision::getMaxTagCount,
                         intake::getPivotState));

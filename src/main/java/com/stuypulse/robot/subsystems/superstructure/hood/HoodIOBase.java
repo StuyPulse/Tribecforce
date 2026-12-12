@@ -5,8 +5,6 @@
 /***************************************************************/
 package com.stuypulse.robot.subsystems.superstructure.hood;
 
-import static org.wpilib.units.Units.Volts;
-
 import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodConfigs;
 import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodSettings;
 import com.stuypulse.robot.util.talonfx.logged.LoggedTalonFX;
