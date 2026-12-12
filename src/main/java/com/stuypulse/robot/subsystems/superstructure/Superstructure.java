@@ -8,7 +8,6 @@ package com.stuypulse.robot.subsystems.superstructure;
 import static org.wpilib.units.Units.*;
 
 import com.stuypulse.robot.Robot;
-import com.stuypulse.robot.constants.FieldConstants;
 import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.superstructure.hood.Hood;
 import com.stuypulse.robot.subsystems.superstructure.hood.Hood.HoodState;
@@ -17,21 +16,16 @@ import com.stuypulse.robot.subsystems.superstructure.hood.HoodConstants.HoodSett
 import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter;
 import com.stuypulse.robot.subsystems.superstructure.shooter.Shooter.ShooterState;
 import com.stuypulse.robot.subsystems.superstructure.shooter.ShooterConstants.ShooterSettings;
-import com.stuypulse.robot.subsystems.superstructure.turret.Turret;
 import com.stuypulse.robot.subsystems.superstructure.turret.Turret.TurretState;
 import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants;
-import com.stuypulse.robot.subsystems.superstructure.turret.TurretConstants.TurretSettings;
 import com.stuypulse.robot.subsystems.swerve.Swerve;
 import com.stuypulse.robot.util.PeriodicSubsystem;
 import com.stuypulse.robot.util.superstructure.ConstraintCalculator;
 import com.stuypulse.robot.util.superstructure.InterpolationCalculator;
 import com.stuypulse.robot.util.superstructure.SOTMCalculator;
-import com.stuypulse.robot.util.superstructure.TurretAngleCalculator;
 
 import org.wpilib.command3.Command;
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.units.measure.*;
 
 import java.util.function.BooleanSupplier;
@@ -41,11 +35,7 @@ import org.littletonrobotics.junction.AutoLogOutput;
 public class Superstructure extends PeriodicSubsystem {
     private final Hood hood;
     private final Shooter shooter;
-    private final Turret turret;
     private final Supplier<Pose2d> swervePoseSupplier;
-    private final BooleanSupplier driverMovingSupplier;
-    private final Supplier<ChassisVelocities> swerveVelocitySupplier;
-
     private SuperstructureState superstructureState;
 
     private final SOTMCalculator sotmCalculator;
@@ -53,19 +43,11 @@ public class Superstructure extends PeriodicSubsystem {
     private final ConstraintCalculator constraintCalculator;
 
     public Superstructure(
-            Hood hood,
-            Shooter shooter,
-            Turret turret,
-            Swerve swerve,
-            BooleanSupplier driverMovingSupplier) {
+            Hood hood, Shooter shooter, Swerve swerve, BooleanSupplier driverMovingSupplier) {
         this.hood = hood;
         this.shooter = shooter;
-        this.turret = turret;
 
         this.swervePoseSupplier = swerve::getPose;
-        this.swerveVelocitySupplier = swerve::getVelocities;
-        this.driverMovingSupplier = driverMovingSupplier;
-
         this.superstructureState = SuperstructureState.STOW;
 
         this.interpolator = new InterpolationCalculator(this::getTurretPose);
@@ -129,7 +111,6 @@ public class Superstructure extends PeriodicSubsystem {
         this.superstructureState = state;
         hood.setState(state.getHoodState());
         shooter.setState(state.getShooterState());
-        turret.setState(state.getTurretState());
     }
 
     public Command commandSuperstructureState(SuperstructureState state) {
@@ -146,30 +127,13 @@ public class Superstructure extends PeriodicSubsystem {
                 robotPose
                         .getTranslation()
                         .plus(
-                                TurretConstants.TurretSettings.TURRET_OFFSET
+                                TurretConstants.TurretSettings.FIXED_TURRET_OFFSET
                                         .getTranslation()
                                         .rotateBy(robotPose.getRotation())),
-                robotPose.getRotation().plus(new Rotation2d(turret.getTurretAngle())));
-    }
-
-    private Angle getTurretAngleToTarget(Pose2d target) {
-        return TurretAngleCalculator.getPointAtTargetAngle(
-                target.getTranslation(),
-                getTurretPose().getTranslation(),
-                swervePoseSupplier.get().getRotation().getMeasure());
-    }
-
-    @AutoLogOutput(key = "Superstructure/Turret/Ready To Shoot")
-    private boolean turretReadyToShoot() {
-        return turret.readyToShoot(
-                getTurretPose()
-                                .getTranslation()
-                                .getDistance(FieldConstants.HUB_CENTER.getTranslation())
-                        > TurretSettings.SOTM_TOLERANCE_THRESHOLD_METERS.get());
-    }
-
-    public boolean isTurretWrapping() {
-        return turret.isWrapping();
+                robotPose
+                        .getRotation()
+                        .rotateBy(
+                                TurretConstants.TurretSettings.FIXED_TURRET_OFFSET.getRotation()));
     }
 
     public boolean isUnderTrench() {
@@ -199,7 +163,7 @@ public class Superstructure extends PeriodicSubsystem {
     }
 
     public boolean readyToShoot() {
-        return turretReadyToShoot() && hood.readyToShoot() && shooter.readyToShoot();
+        return hood.readyToShoot() && shooter.readyToShoot();
     }
 
     @Override
@@ -215,29 +179,6 @@ public class Superstructure extends PeriodicSubsystem {
             sotmCalculator.updateSOTMSolution();
         } else if (superstructureState == SuperstructureState.FOTM) {
             sotmCalculator.updateFOTMSolution();
-        }
-        // TURRET
-        Angle turretTargetAngle =
-                switch (turret.getState()) {
-                    case ZERO -> Rotations.zero();
-                    case SCORE -> getTurretAngleToTarget(FieldConstants.HUB_CENTER);
-                    case SOTM -> sotmCalculator.calculateTurretAngleSOTM();
-                    case FOTM -> sotmCalculator.calculateTurretAngleFOTM();
-                    case FERRY ->
-                            getTurretAngleToTarget(
-                                    FieldConstants.getFerryZonePose(swervePoseSupplier.get()));
-                    case LEFT_CORNER -> TurretConstants.TurretSettings.LEFT_CORNER;
-                    case RIGHT_CORNER -> TurretConstants.TurretSettings.RIGHT_CORNER;
-                    case KB -> TurretConstants.TurretSettings.KB;
-                    default -> turret.getTurretAngle();
-                };
-        turret.runTargetPosition(
-                turretTargetAngle,
-                driverMovingSupplier.getAsBoolean(),
-                swerveVelocitySupplier.get().omega);
-        if (turret.getState() == TurretState.IDLE
-                || !GlobalSettings.EnabledSubsystems.TURRET.getAsBoolean()) {
-            turret.runTurretStop();
         }
 
         // SHOOTER
