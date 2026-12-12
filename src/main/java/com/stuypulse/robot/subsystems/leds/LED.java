@@ -39,7 +39,6 @@ public class LED extends PeriodicSubsystem {
     public enum LEDState {
         PASSING_TRENCH(LEDSettings.StateColors.PASSING_TRENCH),
         IS_BEHIND_HUB(LEDSettings.StateColors.IS_BEHIND_HUB),
-        TURRET_WRAPPING(LEDSettings.StateColors.TURRET_WRAPPING),
         SHOOT_IN_PLACE(LEDSettings.StateColors.SHOOT_IN_PLACE),
         SOTM_ON(LEDSettings.StateColors.SOTM_ON),
         FOTM_ON(LEDSettings.StateColors.FOTM_ON),
@@ -149,7 +148,6 @@ public class LED extends PeriodicSubsystem {
     /** TODO: add superstructure/turret state suppliers when they are implemented */
     public Command defaultCommand(
             BooleanSupplier isUnderTrench,
-            BooleanSupplier isTurretWrapping,
             Supplier<SuperstructureState> superstructureState,
             IntSupplier maxTagCount,
             Supplier<PivotState> intakePivotState) {
@@ -167,8 +165,6 @@ public class LED extends PeriodicSubsystem {
 
                             if (isUnderTrench.getAsBoolean()) {
                                 setState(LEDState.PASSING_TRENCH);
-                            } else if (isTurretWrapping.getAsBoolean()) {
-                                setState(LEDState.TURRET_WRAPPING);
                             } else if (superstructureState.get()
                                     == SuperstructureState.LEFT_CORNER) {
                                 setState(LEDState.LEFT_CORNER);

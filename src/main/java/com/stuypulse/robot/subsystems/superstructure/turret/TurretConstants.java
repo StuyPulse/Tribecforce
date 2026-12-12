@@ -50,7 +50,7 @@ public interface TurretConstants {
         Angle RANGE_CCW = Degrees.of(-360.0); /* 85.0; */ /* -397.0 is further */
         Angle GAIN_SWITCHING_THRESHOLD_START = Degrees.of(30);
         Angle GAIN_SWITCHING_THRESHOLD_END = Degrees.of(3);
-        Transform2d TURRET_OFFSET =
+        Transform2d FIXED_TURRET_OFFSET =
                 new Transform2d(
                         Units.inchesToMeters(-4.0), Units.inchesToMeters(8.0), Rotation2d.ZERO);
         Distance TURRET_HEIGHT = Inches.zero();
