@@ -48,8 +48,8 @@ public class TunerConstants {
                     .withKP(0.10533)
                     .withKI(0)
                     .withKD(0)
-                    .withKS(0.20877)
-                    .withKV(0.12303)
+                    .withKS(0.318)
+                    .withKV(0.930)
                     .withKA(0.0087634 * kDriveGearRatio);
 
     // The closed-loop output type to use for the steer motors;

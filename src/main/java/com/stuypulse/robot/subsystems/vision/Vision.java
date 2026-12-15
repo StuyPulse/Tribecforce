@@ -97,8 +97,8 @@ public class Vision extends PeriodicSubsystem {
      * @param camera The camera to check
      * @return true, if connected; false otherwise
      */
-    public boolean isCameraDead(Camera camera) {
-        return !inputs.get(camera).connected;
+    public boolean isConnected(Camera camera) {
+        return inputs.get(camera).connected;
     }
 
     /**

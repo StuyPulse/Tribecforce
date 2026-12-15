@@ -171,9 +171,9 @@ public class Robot extends LoggedOpModeRobot {
                 leds =
                         new LED(
                                 new LEDIOReal(),
-                                () -> vision.isCameraDead(Camera.LEFT),
-                                () -> vision.isCameraDead(Camera.RIGHT),
-                                () -> vision.isCameraDead(Camera.BACK));
+                                () -> !vision.isConnected(Camera.LEFT),
+                                () -> !vision.isConnected(Camera.RIGHT),
+                                () -> !vision.isConnected(Camera.BACK));
             }
 
             case SIM -> {
@@ -210,9 +210,9 @@ public class Robot extends LoggedOpModeRobot {
                 leds =
                         new LED(
                                 new LEDIOSim(),
-                                () -> vision.isCameraDead(Camera.LEFT),
-                                () -> vision.isCameraDead(Camera.RIGHT),
-                                () -> vision.isCameraDead(Camera.BACK));
+                                () -> !vision.isConnected(Camera.LEFT),
+                                () -> !vision.isConnected(Camera.RIGHT),
+                                () -> !vision.isConnected(Camera.BACK));
             }
 
             default -> {
@@ -242,9 +242,9 @@ public class Robot extends LoggedOpModeRobot {
                 leds =
                         new LED(
                                 new LEDIO() {},
-                                () -> vision.isCameraDead(Camera.LEFT),
-                                () -> vision.isCameraDead(Camera.RIGHT),
-                                () -> vision.isCameraDead(Camera.BACK));
+                                () -> !vision.isConnected(Camera.LEFT),
+                                () -> !vision.isConnected(Camera.RIGHT),
+                                () -> !vision.isConnected(Camera.BACK));
             }
         }
 
