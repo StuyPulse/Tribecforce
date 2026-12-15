@@ -162,8 +162,25 @@ public class Superstructure extends PeriodicSubsystem {
                 && !Robot.isAutonomous();
     }
 
+    @AutoLogOutput
     public boolean readyToShoot() {
         return hood.readyToShoot() && shooter.readyToShoot();
+    }
+
+    public Command seedHoodAtUpperHardStop() {
+        return Command.noRequirements(
+                        _ -> {
+                            hood.seedHoodAtUpperHardStop();
+                        })
+                .named("set hood at upper hard stop");
+    }
+
+    public Command seedHoodAtLowerHardStop() {
+        return Command.noRequirements(
+                        _ -> {
+                            hood.seedHoodAtLowerHardStop();
+                        })
+                .named("set hood at lower hard stop");
     }
 
     @Override

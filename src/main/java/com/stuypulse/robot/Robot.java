@@ -331,6 +331,14 @@ public class Robot extends LoggedOpModeRobot {
                 new LoggedNetworkBoolean("Tuning/Intake/SeedStowed", false);
         new Trigger(runSeedDeployed).onTrue(intake.seedDeployed());
         new Trigger(runSeedStowed).onTrue(intake.seedStowed());
+
+        LoggedNetworkBoolean upperHardStop =
+                new LoggedNetworkBoolean("/Tuning/Superstructure/Hood/SeedUpperHardStop", false);
+        LoggedNetworkBoolean lowerHardStop =
+                new LoggedNetworkBoolean("/Tuning/Superstructure/Hood/SeedLowerHardStop", false);
+        new Trigger(upperHardStop).onTrue(superstructure.seedHoodAtUpperHardStop());
+        new Trigger(lowerHardStop).onTrue(superstructure.seedHoodAtLowerHardStop());
+
         leds.setDefaultCommand(
                 leds.defaultCommand(
                         superstructure::isUnderTrench,
