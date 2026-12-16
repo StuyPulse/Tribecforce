@@ -34,7 +34,7 @@ public final class AutonUtil {
     /** Represents a supported autonomous path format and its location in the deploy directory. */
     public enum AutonType {
         PATHPLANNER("pathplanner/paths", "path"),
-        BLINE("bline/autos/paths", "json");
+        BLINE("autos/paths", "json");
 
         private final String directory;
         private final String extension;

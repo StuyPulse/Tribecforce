@@ -382,6 +382,10 @@ public class Robot extends LoggedOpModeRobot {
 
         AutonOpMode.addDefaultAuton("Do Nothing", autonFactory.doNothingAuton());
 
+        AutonOpMode.addAuton("Straight Square", autonFactory.sqStraights());
+        AutonOpMode.addAuton("Continuous Square", autonFactory.sqContinuous());
+        AutonOpMode.addAuton("Curvy", autonFactory.curvy());
+
         addOpMode(RobotMode.AUTONOMOUS, "Chooser Auton", () -> new AutonOpMode(this));
     }
 
