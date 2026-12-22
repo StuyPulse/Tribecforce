@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "project_id": "project-20261208184104-916812b7",
+  "project_id": "project-20261219104535-4274a1e7",
   "display_name": "Tribecforce",
   "editor_config": {
     "gui": {
@@ -25,14 +25,14 @@
   },
   "paths": [
     {
-      "path_id": "path-26a0f7dc-b408-49fa-aa05-c0d64b98efad",
+      "path_id": "continuous-square.json",
       "display_name": "continuous-square",
       "file_name": "continuous-square.json",
       "editor_metadata": {
         "preview": {
           "start_pose": {
-            "x_meters": 3.000134529147982,
-            "y_meters": 3.9956726457399103,
+            "x_meters": 3.00013,
+            "y_meters": 3.99567,
             "rotation_radians": 0
           }
         },
@@ -93,7 +93,7 @@
       }
     },
     {
-      "path_id": "path-67cf10e0-e978-4839-900c-3a07eda6c368",
+      "path_id": "sq-straight0.json",
       "display_name": "sq-straight0",
       "file_name": "sq-straight0.json",
       "editor_metadata": {
@@ -141,7 +141,7 @@
       }
     },
     {
-      "path_id": "path-20017187-64f9-4e58-b443-a24bf9eee87b",
+      "path_id": "sq-straight1.json",
       "display_name": "sq-straight1",
       "file_name": "sq-straight1.json",
       "editor_metadata": {
@@ -193,7 +193,7 @@
       }
     },
     {
-      "path_id": "path-caa36df8-1a8d-4912-b0b3-53dd055af407",
+      "path_id": "sq-straight2.json",
       "display_name": "sq-straight2",
       "file_name": "sq-straight2.json",
       "editor_metadata": {
@@ -245,7 +245,7 @@
       }
     },
     {
-      "path_id": "path-21fb3579-6a0b-405a-a482-ccf55545e28b",
+      "path_id": "sq-straight3.json",
       "display_name": "sq-straight3",
       "file_name": "sq-straight3.json",
       "editor_metadata": {
@@ -297,7 +297,7 @@
       }
     },
     {
-      "path_id": "path-01572931-a6a3-4c4b-b1e0-1dc91f50f506",
+      "path_id": "curve.json",
       "display_name": "curve",
       "file_name": "curve.json",
       "editor_metadata": {
@@ -383,12 +383,12 @@
       "group_id": "group-d495d3f8-dcb7-4c05-960c-f2d21dbe0f7d",
       "display_name": "test",
       "path_ids": [
-        "path-26a0f7dc-b408-49fa-aa05-c0d64b98efad",
-        "path-21fb3579-6a0b-405a-a482-ccf55545e28b",
-        "path-caa36df8-1a8d-4912-b0b3-53dd055af407",
-        "path-20017187-64f9-4e58-b443-a24bf9eee87b",
-        "path-67cf10e0-e978-4839-900c-3a07eda6c368",
-        "path-01572931-a6a3-4c4b-b1e0-1dc91f50f506"
+        "continuous-square.json",
+        "sq-straight3.json",
+        "sq-straight2.json",
+        "sq-straight1.json",
+        "sq-straight0.json",
+        "curve.json"
       ]
     }
   ],
@@ -399,7 +399,7 @@
       "kind": "waypoint",
       "x_meters": 3,
       "y_meters": 6,
-      "rotation_radians": 1.5707963267948966,
+      "rotation_radians": 1.5708,
       "locked": true
     },
     {
@@ -408,7 +408,7 @@
       "kind": "waypoint",
       "x_meters": 1,
       "y_meters": 6,
-      "rotation_radians": 1.5707963267948966,
+      "rotation_radians": 1.5708,
       "locked": true
     },
     {
@@ -417,7 +417,7 @@
       "kind": "waypoint",
       "x_meters": 1,
       "y_meters": 4,
-      "rotation_radians": 1.5707963267948966,
+      "rotation_radians": 1.5708,
       "locked": true
     },
     {
@@ -426,7 +426,7 @@
       "kind": "waypoint",
       "x_meters": 3,
       "y_meters": 4,
-      "rotation_radians": 1.5707963267948966
+      "rotation_radians": 1.5708
     }
   ]
 }
